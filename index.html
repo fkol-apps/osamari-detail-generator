@@ -11971,8 +11971,8 @@ GEN.hebel_yoko=(b,P)=>{
 };
 /* クリオン(ALC)の納まり図(ユーザー提供の PDF:横壁アンカー構法 yo_r_801・CDR構法 現場タイル張り cdrtai1・OR構法 屋根 or1)【GENVER309、clion_yoko・clion_cdr・clion_or】。
    寸法は資料の数値(クリアランス80〜100・目地10〜20・定規アングル L-50×50×6以上/L-65×65×6以上・アンカーの位置 目地から80・床材との間隔100以上・クリアランス35以上・基礎天端との目地15〜25・OR の目地20・はね出し L≦3D かつ L/4)。
-   柱・梁・下地鋼材・金物の形、タイルの割付けは模式(例)。クリオンライト(liteyoko)は clion_lite(GENVER311)。CDR の開口部/下がり壁/パラペット/出隅・OR の隅部は未対応 */
-const CLYV=['一般部 横断面(柱部)','一般部 縦断面','間柱部 横断面'],CLCV=['一般部 縦断面(梁部)','一般部 横断面','基礎部 縦断面'],CLOV=['小梁部','大梁部(かさ上げ鋼材)','長辺端部','短辺端部','軒部(はね出し)'],CLOU=['屋根','床'];
+   柱・梁・下地鋼材・金物の形、タイルの割付けは模式(例)。クリオンライト(liteyoko)は clion_lite(GENVER311)。CDR の出隅・OR の隅部は未対応。CDR の開口部は GENVER313、下がり壁・パラペット(独立/持出し)は GENVER314 */
+const CLYV=['一般部 横断面(柱部)','一般部 縦断面','間柱部 横断面'],CLCV=['一般部 縦断面(梁部)','一般部 横断面','基礎部 縦断面','開口部 縦断面','開口部 横断面','下がり壁部 縦断面','パラペット部 縦断面(独立タイプ)','パラペット部 縦断面(持出しタイプ)'],CLOV=['小梁部','大梁部(かさ上げ鋼材)','長辺端部','短辺端部','軒部(はね出し)'],CLOU=['屋根','床'];
 const clD=P=>[100,120,150].includes(+P.clt)?+P.clt:100;
 const coD=P=>{ const u=+P.cou===1?1:0,d=[80,100,120,150].includes(+P.cot)?+P.cot:100; return {u,D:u&&d<100?100:d}; };
 const clKit=(b,z,k)=>{ const ol=(pts,m)=>pts.forEach((p,i)=>{ const q=pts[(i+1)%pts.length]; z.l(p[0],p[1],q[0],q[1],m); });
@@ -12060,9 +12060,17 @@ GEN.clion_yoko=(b,P)=>{
 /* CDR構法(縦壁ロッキング構法、現場タイル張り):パネルを縦使いにし、上下端部を梁の定規アングル L-65×65×6以上に留める。
    上のパネルは受けプレート t=6+セットボルト、下のパネルはサンダープレート t=3.2+平プレート t=3.2+セットボルト(いずれも目地から80)。
    タイル張りのパネル幅は 605(タイル張り以外は600)、パネル目地ごとにタイル伸縮目地10 を設け、パネル目地(ポリウレタン系・アクリルウレタン系)とタイル目地(変成シリコーン系)の二重シーリング。
-   縦断面: x=0 がパネルの室内側の面(外部は左、タイルは x=-D-8〜-D)、y=0 が梁天端。横断面: y=0 がパネルの室内側の面(外部は下)、x=0 がパネル目地の心。基礎部: y=0 が基礎天端 */
+   縦断面: x=0 がパネルの室内側の面(外部は左、タイルは x=-D-8〜-D)、y=0 が梁天端。横断面: y=0 がパネルの室内側の面(外部は下)、x=0 がパネル目地の心。基礎部: y=0 が基礎天端。
+   開口部【GENVER313】: 縦断面は y=0 が下のパネルの上端、横断面は x=0 がパネルの小口(開口は右)。開口補強鋼材(ヨコ材・タテ材。資料は名前のみ、山形鋼 L-65×65×6 の例)を
+   パネルの端部と室内側の面に沿わせ、イナズマプレート t=3.2+セットボルトでパネルを留める。サッシの外面はタイル面にそろえる(資料の図)。
+   上枠・縦枠はタイル面のシーリング材+ボンドブレーカーとパネル面のシーリング材+バックアップ材の二重シーリングで、パネル面は建具廻りの基本 15×10(dsw=20 で幅20)【ユーザールール】。
+   下枠はサッシの水切りの先端の裏〜タイル面にシーリング材+バックアップ材(資料の図の位置)。
+   下がり壁部・パラペット部【GENVER314】: 座標は一般部縦断面と同じ(x=0 がパネルの室内側の面、y=0 が梁天端)。梁部の横目地と金物は一般部と同じ。
+   下がり壁は梁の下フランジにアングルピースで取り付けた垂れ壁支持鋼材(例)の受けアングル L-75×75×6 等でパネルの下端を受け、イナズマプレート+セットボルトで留め、下端は見切材(例)+シーリング材・バックアップ材。
+   パラペット(独立タイプ)は頂部をパラペット補強鋼材(□-100×100 の例)の定規アングル L-65×65×6以上に留める。持出しタイプはパネルを梁部で切らずに延ばし、梁の定規アングルに留める。
+   パラペットの室内側のパネル・防水層・笠木は例(資料では名前と破線のみ) */
 GEN.clion_cdr=(b,P)=>{
-  const S=b.S,v=Math.max(0,Math.min(2,Math.round(+P.clr||0))),D=clD(P),Ss=5,k=S/Ss,z=signZ(b,k); b.dispS=Ss;
+  const S=b.S,v=Math.max(0,Math.min(7,Math.round(+P.clr||0))),D=clD(P),Ss=5,k=S/Ss,z=signZ(b,k),sw=DSW(P); b.dispS=Ss;
   const {ol,dr,fx,tx}=clKit(b,z,k),NR=[],NL=[],Tt=8,ch=3,a6='L-65×65×6以上';
   /* タイル(縦に積む。二丁掛 45+目地5 の例) */
   const tilesV=(y0,y1,up)=>{ if(up) for(let y=y0;y<y1-5;y+=50) z.r(-D-Tt,y,Tt,Math.min(45,y1-y),'tile'); else for(let y=y0;y>y1+5;y-=50){ const h=Math.min(45,y-y1); z.r(-D-Tt,y-h,Tt,h,'tile'); } };
@@ -12123,6 +12131,156 @@ GEN.clion_cdr=(b,P)=>{
     nx=['パネル目地ごとにタイル伸縮目地10 を設け、タイル目地(変成シリコーン系)とパネル目地(ポリウレタン系・アクリルウレタン系)の二重シーリングとする。いずれも2面接着(ボンドブレーカー・バックアップ材)',
       'パネルの幅の中央を受けプレートとセットボルトで定規アングルに留め、パネル目地の室内側は目地プレートで両側のパネルをつなぐ。定規アングルの表記は横断面図では L-75×75×6 等',
       'パネル幅はタイル張りで 605、タイル張り以外は 600。パネル側面の形(資料ではジグザグ)は省略'];
+  } else if(v===3){
+    /* 開口部 縦断面(上枠・下枠)。開口補強鋼材(ヨコ材)はパネルの端部と室内側の面に沿う山形鋼(例)、イナズマプレート+セットボルト(目地から80 の例) */
+    const hF=45,Ho=200,ySt=sw+hF,yT=ySt+Ho,yH=yT+hF+sw,xo=-D-Tt,xi=xo+70,Lp=280,t=1.5,xF=xo-sw,at=6,yb=80;
+    z.r(-D,-Lp,D,Lp,'alc'); z.brkH(-D-Tt-8,8,-Lp); tilesV(0,-Lp,0);
+    z.r(-D,yH,D,Lp,'alc'); z.brkH(-D-Tt-8,8,yH+Lp); tilesV(yH,yH+Lp,1);
+    const fit=Y=>{ const P2=pts=>pts.map(([x,y])=>[x,Y(y)]),yy=(a,c)=>[Math.min(Y(a),Y(c)),Math.max(Y(a),Y(c))];
+      z.pg(P2([[at-65,0],[0,0],[0,at-65],[at,at-65],[at,at],[at-65,at]]),'steel');
+      z.pg(P2([[at,-20],[at+3.2,-20],[at+3.2,-57],[3.7,-67],[3.7,-110],[.5,-110],[.5,-66],[at,-55]]),'msolid');
+      const [b0,b1]=yy(-yb-6,-yb+6),[w0,w1]=yy(-yb-8,-yb+8); dr(-45,b0,.5,b1); z.r(3.7,w0,6,w1-w0,'msolid'); };
+    fit(y=>y); fit(y=>yH-y);
+    /* サッシ(模式):上枠・下枠と障子2枚(引違い)、ガラスは細線。外面はタイル面にそろえる */
+    z.r(xo,yT,70,hF,'air'); z.r(xo,sw,70,hF,'air');
+    [[xo+6,xo+28],[xo+42,xo+64]].forEach(([a,c])=>{ z.r(a,ySt,c-a,Ho,'air'); z.l(a,ySt+25,c,ySt+25,'thin'); z.l(a,yT-25,c,yT-25,'thin'); z.l((a+c)/2,ySt+25,(a+c)/2,yT-25,'thin'); });
+    /* 額縁(例)・アンカー(例) */
+    z.r(xi,yH-sw-20,110-xi,20,'woodf'); z.r(xi,sw,110-xi,20,'woodf');
+    z.r(-55,yH-sw,12,sw-at,'msolid'); z.r(-55,at,12,sw-at,'msolid');
+    /* 上枠:タイル面のシーリング材+ボンドブレーカー、パネル面のシーリング材(sw×10)+バックアップ材 */
+    z.r(xo,yH-sw,Tt-1.5,sw,'seal'); z.r(-D-1.5,yH-sw,1.5,sw,'bk'); z.r(-D,yH-sw,10,sw,'seal'); z.r(-D+10,yH-sw,6,sw,'bk');
+    /* 下枠:サッシの水切り(下枠と一体、先端を下へ折る)。先端の裏〜タイル面にシーリング材(sw×10)+バックアップ材 */
+    z.pg([[xo,sw+18],[xF-t,sw+6],[xF-t,-12],[xF,-12],[xF,sw+6-t],[xo,sw+18-t]],'msolid');
+    z.r(xF,-12,sw,10,'seal'); z.r(xF,-2,sw,6,'bk');
+    { const w1=tw(''+sw,2.5*TXK()*Ss); z.dim(xo,yH-sw,xo,yH,14,''+sw); fx({tsh:(5+Ss+w1/2)*k}); }
+    z.dim(-D,yH+Lp-40,0,yH+Lp-40,6,''+D);
+    tx(-D-130,100,'外部'); tx(260,yH/2,'室内');
+    NR.push([3,yH+30,'開口補強鋼材(ヨコ材) L-65×65×6(例)'],[at+1.6,yH+40,'イナズマプレート t=3.2'],[9.7,yH+yb,'セットボルト'],
+      [100,sw+10,'額縁(例)',{maxTy:-70}],[xo+64,ySt+60,'ALC用サッシ(模式)',{maxTy:-95}],[3,-30,'開口補強鋼材(ヨコ材) L-65×65×6(例)',{maxTy:-120}],[at+1.6,-40,'イナズマプレート t=3.2',{maxTy:-145}],[9.7,-yb,'セットボルト',{maxTy:-170}],[-49,10,'アンカー(例)',{maxTy:-195}]);
+    NL.push([-D/2,yH+Lp-90,'クリオン t='+D],[-D-Tt/2,yH+150,'タイル(例)'],[xo+3,yH-sw/2,'シーリング材(タイル面)',{maxTy:yH-60}],[-D-.7,yH-sw/2,'ボンドブレーカー',{maxTy:yH-85}],[-D+5,yH-sw/2,'シーリング材(パネル面)',{maxTy:yH-110}],[-D+13,yH-sw/2,'バックアップ材',{maxTy:yH-135}],
+      [xF-t/2,-9,'水切り(サッシと一体)',{maxTy:-60}],[xF+sw/2,-7,'シーリング材',{maxTy:-85}],[xF+sw/2,1,'バックアップ材',{maxTy:-110}],[-D-Tt/2,-150,'タイル(例)',{maxTy:-135}]);
+    cap2='サッシ廻りシーリング(パネル面) '+sw+'×10';
+    nx=['開口部は上下に開口補強鋼材(ヨコ材)、左右に開口補強鋼材(タテ材)を設け、パネルの端部をイナズマプレート t=3.2 とセットボルトで留める(鋼材は資料に名前のみ。山形鋼 L-65×65×6・セットボルトの位置は例)',
+      '上枠はパネルの下端とサッシの上面の間に、タイル面のシーリング材+ボンドブレーカーとパネル面のシーリング材+バックアップ材の二重シーリング。下枠はサッシの水切りの先端の裏〜タイル面にシーリング材+バックアップ材(資料の図の位置)',
+      'サッシ廻りのシーリング材(パネル面)は建具廻りの基本 15×10(幅20は周辺状況による例外)。サッシの外面はタイル面にそろえる(資料の図)'];
+  } else if(v===4){
+    /* 開口部 横断面(縦枠)。開口補強鋼材(タテ材)をパネルの小口と室内側の面に沿わせる */
+    const LH=420,xR=sw+45+120,yo=-D-Tt,at=6,xb=80;
+    z.r(-LH,-D,LH,D,'alc'); z.brkV(-LH,-D-Tt-8,8);
+    for(let x=0;x>-LH+5;x-=100){ const a=Math.max(-LH,x-95); z.r(a,-D-Tt,x-a,Tt,'tile'); }
+    z.pg([[0,at-65],[0,0],[at-65,0],[at-65,at],[at,at],[at,at-65]],'steel');
+    z.pg([[-20,at],[-20,at+3.2],[-57,at+3.2],[-67,3.7],[-110,3.7],[-110,.5],[-66,.5],[-55,at]],'msolid');
+    dr(-xb-6,-45,-xb+6,.5); z.r(-xb-8,3.7,16,6,'msolid');
+    /* サッシ(模式):縦枠・障子2枚の縦框・ガラス。外面はタイル面にそろえる */
+    z.r(sw,yo,45,70,'air');
+    [[6,28],[42,64]].forEach(([a,c])=>{ z.r(sw+45,yo+a,40,c-a,'air'); z.l(sw+85,yo+(a+c)/2,xR,yo+(a+c)/2,'thin'); });
+    z.brkV(xR,yo-4,yo+74);
+    z.r(sw,yo+70,20,110-(yo+70),'woodf');
+    z.r(at,-50,sw+10-at,3.2,'msolid');
+    /* タイル面のシーリング材+ボンドブレーカー、パネル面のシーリング材(sw×10)+バックアップ材 */
+    z.r(0,yo,sw,Tt-1.5,'seal'); z.r(0,-D-1.5,sw,1.5,'bk'); z.r(0,-D,sw,10,'seal'); z.r(0,-D+10,sw,6,'bk');
+    { const w1=tw(''+sw,2.5*TXK()*Ss); z.dim(0,yo,sw,yo,-8,''+sw); fx({tsh:(12+Ss+w1/2)*k}); }
+    z.dim(-LH+40,-D,-LH+40,0,8,''+D);
+    tx(280,yo-50,'外部'); tx(-200,130,'室内');
+    const u6={minTy:150};
+    NR.push([-40,at+1.6,'イナズマプレート t=3.2',u6],[-xb,9.7,'セットボルト',u6],[3,-30,'開口補強鋼材(タテ材) L-65×65×6(例)',u6],[sw+8,-48.4,'アンカー(例)',u6],[sw+18,100,'額縁(例)',u6],[sw+44,yo+40,'ALC用サッシ(模式)',u6]);
+    NL.push([sw/2,yo+3,'シーリング材(タイル面)',{maxTy:-D-60}],[sw/2,-D-.7,'ボンドブレーカー',{maxTy:-D-85}],[sw/2,-D+5,'シーリング材(パネル面)',{maxTy:-D-110}],[sw/2,-D+13,'バックアップ材',{maxTy:-D-135}],
+      [-150,-D-Tt/2,'タイル(例)',{maxTy:-D-160}],[-250,-D/2,'クリオン t='+D,{maxTy:-D-185}]);
+    cap2='サッシ廻りシーリング(パネル面) '+sw+'×10';
+    nx=['縦枠は開口補強鋼材(タテ材)をパネルの小口と室内側の面に沿わせ、パネルをイナズマプレート t=3.2 とセットボルトで留める(鋼材は資料に名前のみ。山形鋼 L-65×65×6・セットボルトの位置は例)',
+      'パネル・タイルの小口とサッシの間に、タイル面のシーリング材+ボンドブレーカーとパネル面のシーリング材+バックアップ材の二重シーリング',
+      'サッシ廻りのシーリング材(パネル面)は建具廻りの基本 15×10(幅20は周辺状況による例外)。サッシの外面はタイル面にそろえる(資料の図)'];
+  } else if(v===5||v===6){
+    /* 5 下がり壁部 縦断面・6 パラペット部 縦断面(独立タイプ)。梁部の横目地(梁天端30・目地10)と上下のパネルの金物は一般部縦断面と同じ */
+    const sg=v===5,yj=30,J=10,xR=420,tf=13,bf=200,xf=40,x1=-D*.62,yB=yj+J+80,yS=yj-80,Hb=220,yE=-Hb-150,yP=430,Lb=sg?yE:-140,Lt=sg?200:yP,hb=-140,xo=-D-Tt;
+    z.r(-D,Lb,D,yj-Lb,'alc'); if(!sg) z.brkH(xo-8,8,Lb);
+    z.r(-D,yj+J,D,Lt-yj-J,'alc'); if(sg) z.brkH(xo-8,8,Lt);
+    tilesV(yj,Lb,0); tilesV(yj+J,Lt,1);
+    z.r(xo,yj,Tt-1.5,J,'seal'); z.r(-D-1.5,yj,1.5,J,'bk'); z.r(-D,yj,10,J,'seal'); z.r(-D+10,yj,6,J,'bk'); z.r(-D+16,yj,x1-(-D+16)-2,J-6,'ins');
+    /* 梁(H形鋼の例。下がり壁は下フランジまで描く) */
+    z.r(xf,-tf,bf,tf,'steel');
+    if(sg){ z.r(xf+bf/2-4.5,-Hb+tf,9,Hb-2*tf,'steel'); z.r(xf,-Hb,bf,tf,'steel'); }
+    else { z.r(xf+bf/2-4.5,hb,9,-hb-tf,'steel'); z.brkH(xf+bf/2-25,xf+bf/2+25,hb); }
+    z.pg([[8,0],[73,0],[73,6],[14,6],[14,65],[8,65]],'steel');
+    z.pg([[x1,yj+4],[8,yj+4],[8,yB+40],[2,yB+40],[2,yj+J],[x1,yj+J]],'msolid'); dr(-45,yB-6,0,yB+6); z.r(8,yB-8,6,16,'msolid');
+    z.r(4.8,yS-40,3.2,yj-2-(yS-40),'msolid'); z.r(8,yS-25,3.2,50,'msolid'); dr(-45,yS-6,4.8,yS+6); z.r(11.2,yS-8,6,16,'msolid');
+    z.pg([[14,65],[14,6],[73,6],[73,0],[110,0],[110,50],[100,50],[100,150],[14,150]],'mortar');
+    z.pg([[110,0],[210,0],[210,50],[110,50]],'steel');
+    z.r(100,50,xR-100,100,'alc'); z.brkV(xR,42,158);
+    z.l(xo-330,0,xo-15,0,'thin'); b.tx((xo-328)*k,1.2*S,'▽梁天端',2.5,'l');
+    z.dim(xo,0,xo,yj,24,'30'); fx(); z.dim(xo,yj,xo,yj+J,15,'10'); fx({tsh:(J/2+Ss+tw('10',2.5*TXK()*Ss)/2)*k});
+    z.dim(xo,yj+J,xo,yB,8,'80'); z.dim(xo,yS,xo,yj,8,'80');
+    z.dim(-D,-62,0,-62,-4,''+D);
+    if(!sg) z.dim(0,hb+15,xf,hb+15,-6,'35以上');   /* 下がり壁のクリアランス35以上は注記で示す(寸法値の置き場がない) */
+    NL.push([-D/2,sg?Lt-30:170,'クリオン t='+D,sg?{ord:10}:{minTy:230,maxTy:230,ord:10}],[-D-Tt/2,sg?yj+100:150,'タイル(例)',sg?{ord:9}:{minTy:198,maxTy:198,ord:9}],[-D-4,yj+J/2+2,'二重シーリング(一般部と同じ)',{maxTy:yj-110,ord:8}],[x1-6,yj+2,'※ 耐火目地材',{maxTy:yj-142,ord:7}]);
+    if(sg){
+      const xs=22,ts=6,yb=yE+80,Jb=10;
+      /* 垂れ壁支持鋼材(例):梁の下フランジにアングルピースで取り付ける */
+      z.r(xs,yE-6,ts,(-Hb-6)-(yE-6),'steel');
+      z.pg([[xs+ts,-Hb],[xf+90,-Hb],[xf+90,-Hb-6],[xs+2*ts,-Hb-6],[xs+2*ts,-Hb-65],[xs+ts,-Hb-65]],'steel');
+      /* 受けアングル L-75×75×6 等(支持鋼材の下端に溶接し、水平の脚でパネルの下端を受ける) */
+      z.pg([[xs-75,yE],[xs-ts,yE],[xs-ts,yE+69],[xs,yE+69],[xs,yE-6],[xs-75,yE-6]],'steel');
+      /* イナズマプレート t=3.2(受けアングルに溶接)・セットボルト */
+      z.pg([[xs-ts,yE+15],[xs-ts,yE+52],[3.7,yE+64],[3.7,yE+112],[.5,yE+112],[.5,yE+62],[xs-ts-3.2,yE+49],[xs-ts-3.2,yE+15]],'msolid');
+      dr(-45,yb-6,.5,yb+6); z.r(3.7,yb-8,6,16,'msolid');
+      /* 見切材(例)。パネルの下端の外部側の目地にシーリング材・バックアップ材 */
+      z.pg([[xo-2,yE-Jb],[-D+18,yE-Jb],[-D+18,yE-Jb-2],[xo,yE-Jb-2],[xo,yE-48],[xs+12,yE-48],[xs+12,yE-28],[xs+14,yE-28],[xs+14,yE-50],[xo-2,yE-50]],'msolid');
+      z.r(xo,yE-Jb,Tt+10,Jb,'seal'); z.r(-D+10,yE-Jb,6,Jb,'bk');
+      tx(-D-220,-200,'外部'); tx(xR-40,-130,'室内');
+      const u2={minTy:Lt-70};
+      NR.push([5,yB+25,'受けプレート t=6',u2],[40,3,'定規アングル '+a6,u2],
+        [xf+bf-15,-Hb+tf/2,'梁(H形鋼の例)',{minTy:-Hb+60,maxTy:-Hb+60}],[80,-Hb-3,'アングルピース',{maxTy:-Hb-45}],[xs+3,-Hb-60,'垂れ壁支持鋼材(例)',{maxTy:-Hb-100}],
+        [6.7,yb,'セットボルト',{maxTy:yE+30}],[xs-3,yE+40,'受けアングル L-75×75×6 等',{maxTy:yE+5}],[xs-ts-1.6,yE+25,'イナズマプレート t=3.2',{maxTy:yE-20}]);
+      NL.push([-D+13,yE-Jb/2,'バックアップ材',{minTy:yE+70,maxTy:yE+70,ord:6}],[-D-4,yE-Jb/2,'シーリング材',{minTy:yE+38,maxTy:yE+38,ord:5}],[xo-1,yE-48,'見切材(例)',{minTy:yE+6,maxTy:yE+6,ord:4}]);
+      cap2='梁天端 30 の位置に横目地 10。下端は受けアングル L-75×75×6 等';
+      nx=['下がり壁のパネルは、梁の下フランジにアングルピースで取り付けた垂れ壁支持鋼材の受けアングル L-75×75×6 等で下端を受け、イナズマプレート t=3.2 とセットボルトで留める',
+        '梁部の横目地・二重シーリング・金物、クリアランス35以上、床の納まりは一般部縦断面と同じ',
+        'パネルの下端は見切材で納め、外部側の目地にシーリング材+バックアップ材(目地の寸法・見切材の形は資料に記載がなく例)。支持鋼材の形と位置・梁(H-220)は例'];
+    } else {
+      const yT=yP-100,yA=yP-190,xP0=40,xP1=140,ti=50,xw=xP1+ti,xk0=xo-15,xk1=xw+25,yk=x=>yP+25+15*(x-xk0)/(xk1-xk0);
+      /* パラペット補強鋼材(□-100×100 の例):頂部の横材は断面、縦材は見え掛り(破線) */
+      ol(clKit(b,z,k).rr(xP0,yT,xP1,yP,9),'out'); ol(clKit(b,z,k).rr(xP0+4.5,yT+4.5,xP1-4.5,yP-4.5,5),'out');
+      z.l(xP0+5,150,xP0+5,yT,'dash'); z.l(xP1-5,150,xP1-5,yT,'dash');
+      /* 定規アングル(補強鋼材の下面に溶接。一方の脚はパネルの面に沿う)・イナズマプレート t=3.2・セットボルト(アンカー位置) */
+      z.pg([[8,yT],[73,yT],[73,yT-6],[14,yT-6],[14,yT-65],[8,yT-65]],'steel');
+      z.r(4.8,yA-30,3.2,(yT-20)-(yA-30),'msolid'); dr(-45,yA-6,4.8,yA+6); z.r(8,yA-8,6,16,'msolid');
+      /* パラペットの室内側のパネル(例)・防水層(例)・笠木(例) */
+      z.r(xP1,150,ti,yP-150,'alc');
+      z.pg([[xR,150],[xw,150],[xw,yP-20],[xw+3,yP-20],[xw+3,153],[xR,153]],'water');
+      z.l(xk0,yP-60,xk0,yP+25,'dash'); z.l(xk0,yP+25,xk1,yP+40,'dash'); z.l(xk1,yP+40,xk1,yP-60,'dash');
+      z.dim(xo,yA,xo,yP,8,'アンカー位置');
+      tx(-D-230,300,'外部'); tx(xR-60,-30,'室内');
+      NR.push([100,yk(100),'笠木(例)',{ord:100}],[xP1-20,yP-25,'パラペット補強鋼材(□-100×100 の例)',{ord:99}],[xw+1.5,yP-90,'防水層(例)',{ord:98}],[xP1+40,yP-130,'室内側のパネル(例)',{ord:97}],
+        [40,yT-3,'定規アングル '+a6,{minTy:266,maxTy:266,ord:96}],[6.4,yA+30,'イナズマプレート t=3.2',{minTy:234,maxTy:234,ord:95}],[-20,yA,'セットボルト',{minTy:202,maxTy:202,ord:94}],
+        [5,yB+25,'受けプレート t=6',{minTy:170,maxTy:170,ord:93}],[xf+bf*.8,-tf,'梁(H形鋼の例)',{maxTy:-60}]);
+      cap2='梁天端 30 の位置に横目地 10。頂部はパラペット補強鋼材の定規アングル '+a6;
+      nx=['独立タイプは、パラペットのパネルを梁部の受けプレート t=6 で受け、頂部をパラペット補強鋼材の定規アングル L-65×65×6以上(かかり寸法に注意)にイナズマプレート t=3.2 とセットボルトで留める',
+        'アンカー位置は資料に数値がなく図の位置は例。梁部の横目地・金物・クリアランス35以上・床の納まりは一般部縦断面と同じ。室内側のパネル・防水層は例(資料では名前と線のみ)'];
+    }
+  } else if(v===7){
+    /* パラペット部 縦断面(持出しタイプ):パネルを梁部で切らずに延ばし、梁の上フランジの定規アングルにイナズマプレート+セットボルトで留める */
+    const Lb=-170,yP=400,xR=420,tf=13,bf=200,xf=40,hb=-170,yB=80,xo=-D-Tt,xk0=xo-15,xk1=25,yk=x=>yP+25+10*(x-xk0)/(xk1-xk0);
+    z.r(-D,Lb,D,yP-Lb,'alc'); z.brkH(xo-8,8,Lb); tilesV(Lb,yP,1);
+    z.r(xf,-tf,bf,tf,'steel'); z.r(xf+bf/2-4.5,hb,9,-hb-tf,'steel'); z.brkH(xf+bf/2-25,xf+bf/2+25,hb);
+    z.pg([[8,0],[73,0],[73,6],[14,6],[14,65],[8,65]],'steel');
+    z.r(4.8,40,3.2,yB+30-40,'msolid'); dr(-45,yB-6,4.8,yB+6); z.r(8,yB-8,6,16,'msolid');
+    z.pg([[14,65],[14,6],[73,6],[73,0],[110,0],[110,50],[100,50],[100,150],[14,150]],'mortar');
+    z.pg([[110,0],[210,0],[210,50],[110,50]],'steel');
+    z.r(100,50,xR-100,100,'alc'); z.brkV(xR,42,158);
+    /* 防水層(例):床の上面からパネルの室内側の面に立ち上げ、頂部は笠木(例)で覆う */
+    z.pg([[xR,150],[0,150],[0,yP-20],[3,yP-20],[3,153],[xR,153]],'water');
+    z.l(xk0,yP-60,xk0,yP+25,'dash'); z.l(xk0,yP+25,xk1,yP+35,'dash'); z.l(xk1,yP+35,xk1,yP-60,'dash');
+    z.l(xo-330,0,xo-15,0,'thin'); b.tx((xo-328)*k,1.2*S,'▽梁天端',2.5,'l');
+    z.dim(-D,-42,0,-42,-4,''+D); z.dim(0,hb+20,xf,hb+20,-6,'35以上');
+    tx(-D-220,-100,'外部'); tx(xR-60,-30,'室内');
+    const u2={minTy:200};
+    NR.push([0,yk(0),'笠木(例)'],[1.5,yP-90,'防水層(例)'],[30,130,'モルタル充填(例)',u2],[250,120,'床材(ALC床パネルの例)',u2],[160,25,'かさ上げ鋼材(例)',u2],
+      [40,3,'定規アングル '+a6,{maxTy:-60}],[6.4,yB-30,'イナズマプレート t=3.2',{maxTy:-60}],[-20,yB,'セットボルト',{maxTy:-60}],[xf+bf*.8,-tf,'梁(H形鋼の例)',{maxTy:-60}]);
+    NL.push([-D/2,yP-110,'クリオン t='+D],[-D-Tt/2,yP-200,'タイル(例)']);
+    cap2='梁の上フランジの定規アングル '+a6+'  クリアランス 35以上';
+    nx=['持出しタイプは、パネルを梁部で切らずに延ばし、梁の上フランジに溶接した定規アングル L-65×65×6以上にイナズマプレート t=3.2 とセットボルトで留める。定規アングルはかかり寸法に注意する',
+      'パネルと梁の上フランジのクリアランスは 35以上(ダイヤフラムの寸法を考慮して決める)',
+      '防水層はパネルの室内側の面に立ち上げ、頂部は笠木で覆う(防水層・笠木・床の納まりは例)。持出しの長さは製造所の資料による'];
   } else {
     const J=20,Lt=J+430,yG=-300,yf=-420,xR=320,yB=J+110;
     z.r(-D,yf,D+xR,-yf,'rc'); z.brkH(-D-Tt-40,xR+8,yf); z.brkV(xR,yf-8,8);
@@ -12149,8 +12307,8 @@ GEN.clion_cdr=(b,P)=>{
   clNotes(z,NR,NL);
   capFit(b,['クリオン CDR構法(現場タイル張り) '+CLCV[v],'パネル厚 '+D+'  定規アングル '+a6+(cap2?'  '+cap2:''),
     ...['パネルを縦使いとし、上下端部を定規アングルに受けプレート・サンダープレート等とセットボルトで留める(ロッキング構法)',...nx,
-      '※ 耐火目地材は耐火構造等で必要な場合に充填する。パネル厚は 100・120・150',
-      (v===2?'基礎':'梁(H形鋼)')+'・金物の形とタイルの割付けは模式(例)。金物の仕様と位置は製造所の施工要領による',
+      (v===7?'':'※ 耐火目地材は耐火構造等で必要な場合に充填する。')+'パネル厚は 100・120・150',
+      (v===2?'基礎':v===3||v===4?'開口補強鋼材・サッシ・アンカー・額縁':v===5?'垂れ壁支持鋼材・見切材':v>=6?'パラペット補強鋼材・笠木':'梁(H形鋼)')+'・金物の形とタイルの割付けは模式(例)。金物の仕様と位置は製造所の施工要領による',
       '出典 クリオン CDR構法 現場タイル張り 標準納まり図(ユーザー提供の資料)。採用時は最新の資料で確認する'].map((s,i)=>'注'+(i+1)+' '+s)]);
 };
 
@@ -12219,10 +12377,13 @@ GEN.clion_or=(b,P)=>{
    パネルを横使いにし、縦胴縁(C形鋼の例。出隅は角型鋼管)にタッピンねじで留め、ねじ頭はクリオンパテで補修する。ねじの位置はパネルの長辺から75以上・短辺(小口)から30以上(ヨコ張り概略図の読み)。
    目地10 は外部側にシーリング材+バックアップ材。出隅はクリオンライトコーナー(100)。胴縁はピースアングルで柱・梁・基礎に取り付ける(下地の断面・取付け方法・ピッチは資料でも一例)。
    縦断面: x=0 がパネルの室内側の面(外部は左)。基礎部 y=0 が基礎天端、梁部 y=0 が床梁の天端、軒先部 y=0 がパネルの上端。
-   横断面: 出隅部は外部側の角が原点(外部は左下)、入隅部は入隅の外部側の角が原点(外部は左下)。開口部(ALC用サッシ)は未対応 */
-const CLLV=['基礎部 縦断面','梁部 縦断面','軒先部 縦断面','出隅部 横断面','入隅部 横断面'];
+   横断面: 出隅部は外部側の角が原点(外部は左下)、入隅部は入隅の外部側の角が原点(外部は左下)。
+   開口部(ALC用サッシ)【GENVER312】: 縦断面は x=0 がパネルの室内側の面・y=0 が下のパネルの上端、横断面は y=0 がパネルの外部側の面(外部は下)・x=0 がパネルの小口(開口は右)。
+   開口の上下は開口の胴縁、左右は方立材(どちらも角形鋼管 □-100×50 の例)をパネルの端部にそろえ、パネルをタッピンねじで留める。サッシは模式(見込み70・外面をパネルの面から10控える)。
+   パネルの端部とサッシの間は建具廻りの基本 15×10(dsw=20 で幅20)【ユーザールール】。下枠はサッシの水切りの先端の裏〜パネルの面にシーリング材(資料の図による) */
+const CLLV=['基礎部 縦断面','梁部 縦断面','軒先部 縦断面','出隅部 横断面','入隅部 横断面','開口部 縦断面','開口部 横断面'];
 GEN.clion_lite=(b,P)=>{
-  const S=b.S,v=Math.max(0,Math.min(4,Math.round(+P.cll||0))),D=50,Ss=5,k=S/Ss,z=signZ(b,k); b.dispS=Ss;
+  const S=b.S,v=Math.max(0,Math.min(6,Math.round(+P.cll||0))),D=50,Ss=5,k=S/Ss,z=signZ(b,k),sw=DSW(P); b.dispS=Ss;
   const {ol,dr,fx,rr,tx}=clKit(b,z,k),NR=[],NL=[],cT='C-60×30×10×2.3(例)',e75='75以上';
   /* 局所座標:u=壁に沿う方向、w=パネルの室内側の面から室内へ(外部側の面は w=-D)。m(u,w) で図の座標へ写す */
   const M=(m,pts)=>pts.map(([u,w])=>m(u,w));
@@ -12327,6 +12488,57 @@ GEN.clion_lite=(b,P)=>{
       [D*.4,30,'クリオンライトコーナー(100)',{maxTy:-60}],[4,105,'シーリング材',{maxTy:-85}],[13,107,'バックアップ材',{maxTy:-110}]);
     cap2='出隅 クリオンライトコーナー(100)  目地 10';
     nx='出隅はクリオンライトコーナー(100)を下地の角型鋼管にタッピンねじで留め、両側のパネルとの目地10 に外部側からシーリング材とバックアップ材を充填する(角型鋼管の大きさは例)';
+  } else if(v===5){
+    /* 開口部 縦断面(上枠・下枠)。開口の胴縁の外面をパネルの端部にそろえ、ねじは胴縁の幅の中(資料の図の位置) */
+    const hF=45,Ho=200,yH=sw+hF+Ho+hF+sw,xo=-D+10,xi=xo+70,Lp=240,t=1.5,yS=sw+hF,yT=yH-sw-hF,xF=-D-sw;
+    z.r(-D,-Lp,D,Lp,'alc'); z.brkH(-D-8,8,-Lp); z.r(-D,yH,D,Lp,'alc'); z.brkH(-D-8,8,yH+Lp);
+    /* 開口の胴縁(角形鋼管の例)・方立材(見え掛り) */
+    [[-50,0],[yH,yH+50]].forEach(([a,c])=>{ ol(rr(0,a,100,c,4),'out'); ol(rr(2.3,a+2.3,97.7,c-2.3,2),'out'); });
+    z.l(100,-Lp,100,-50,'thin'); z.l(100,yH+50,100,yH+Lp,'thin'); z.brkH(-2,102,-Lp); z.brkH(-2,102,yH+Lp);
+    scr(mV,-30,8); scr(mV,yH+30,8);
+    /* サッシ(模式):上枠・下枠と障子2枚(引違い)、ガラスは細線 */
+    z.r(xo,yT,70,hF,'air'); z.r(xo,sw,70,hF,'air');
+    [[xo+6,xo+28],[xo+42,xo+64]].forEach(([a,c])=>{ z.r(a,yS,c-a,Ho,'air'); z.l(a,yS+25,c,yS+25,'thin'); z.l(a,yT-25,c,yT-25,'thin'); z.l((a+c)/2,yS+25,(a+c)/2,yT-25,'thin'); });
+    /* 額縁(例)・アンカー(例) */
+    z.r(xi,yT+hF-20,110-xi,20,'woodf'); z.r(xi,sw,110-xi,20,'woodf');
+    z.pg([[12,yH-sw],[14.3,yH-sw],[14.3,yH-2.3],[40,yH-2.3],[40,yH],[12,yH]],'msolid');
+    z.pg([[12,sw],[14.3,sw],[14.3,2.3],[40,2.3],[40,0],[12,0]],'msolid');
+    /* 上枠:パネルの下端とサッシの間に外部側からシーリング材(sw×10) */
+    z.r(xo,yH-sw,10,sw,'seal');
+    /* 下枠:サッシの水切り(下枠と一体、先端を下へ折る)。先端の裏〜パネルの面にシーリング材(sw×10) */
+    z.pg([[xo,sw+18],[xF-t,sw+6],[xF-t,-12],[xF,-12],[xF,sw+6-t],[xo,sw+18-t]],'msolid');
+    z.r(xF,-12,sw,10,'seal');
+    { const w1=tw(''+sw,2.5*TXK()*Ss); z.dim(xo,yH-sw,xo,yH,12,''+sw); fx({tsh:(5+Ss+w1/2)*k}); z.dim(xF,-12,-D,-12,-8,''+sw); fx({tsh:-(5+Ss+w1/2)*k}); }
+    z.dim(-D,yH+Lp-40,0,yH+Lp-40,6,''+D);
+    tx(-D-150,yH/2,'外部'); tx(260,yH/2,'室内');
+    NR.push([99,yH+150,'方立材(見え掛り)'],[97.7,yH+30,'開口の胴縁 □-100×50(例)'],[38,yH-1.2,'アンカー(例)'],[105,yT+hF-10,'額縁(例)'],
+      [xo+64,yS+60,'ALC用サッシ(模式)',{maxTy:-70}],[105,sw+10,'額縁(例)',{maxTy:-95}],[38,1.2,'アンカー(例)',{maxTy:-120}],[97.7,-25,'開口の胴縁 □-100×50(例)',{maxTy:-145}]);
+    NL.push([-D/2,yH+Lp-90,'クリオンライト t='+D],[-D+3,yH+32,'クリオンパテ'],[-D+20,yH+29,'タッピンねじ'],[xo+3,yH-sw/2,'シーリング材'],
+      [xF-t/2,-9,'水切り(サッシと一体)',{maxTy:-60}],[xF+sw/2,-7,'シーリング材',{maxTy:-85}],[-D+3,-28,'クリオンパテ',{maxTy:-110}],[-D+20,-31,'タッピンねじ',{maxTy:-135}]);
+    cap2='サッシ廻りシーリング '+sw+'×10';
+    nx='開口部は上下を開口の胴縁、左右を方立材(角形鋼管の例)で受け、パネルの端部をタッピンねじで留める(ねじは胴縁の幅の中、資料の図の位置)。上枠はパネルの下端とサッシの上面の間(サッシの外面から深さ10)に、下枠はサッシの水切りの先端の裏〜パネルの面に、外部側からシーリング材を充填する';
+  } else if(v===6){
+    /* 開口部 横断面(縦枠)。方立材の外面をパネルの小口にそろえ、小口のねじは短辺から30以上 */
+    const LH=420,mH=(u,w)=>[u,D+w],xR=sw+45+120;
+    z.r(-LH,0,LH,D,'alc'); z.brkV(-LH,-8,D+8);
+    ol(rr(-50,D,0,D+100,4),'out'); ol(rr(-47.7,D+2.3,-2.3,D+97.7,2),'out');
+    cS(mH,-330); scr(mH,-315,5); scr(mH,-30,8);
+    /* 柱等への取付けは省略(方立材の上下端は開口の胴縁・梁に取り付ける) */
+    z.r(0,10,sw,10,'seal');
+    /* サッシ(模式):縦枠・障子2枚の縦框・ガラス */
+    z.r(sw,10,45,70,'air');
+    [[16,38],[52,74]].forEach(([a,c])=>{ z.r(sw+45,a,40,c-a,'air'); z.l(sw+85,(a+c)/2,xR,(a+c)/2,'thin'); });
+    z.brkV(xR,4,86);
+    z.r(sw,80,20,D+110-80,'woodf');
+    z.pg([[0,60],[sw+10,60],[sw+10,62.3],[0,62.3]],'msolid');
+    { const w1=tw(''+sw,2.5*TXK()*Ss),w2=tw('30以上',2.5*TXK()*Ss); z.dim(0,0,sw,0,-8,''+sw); fx({tsh:(5+Ss+w1/2)*k}); z.dim(-30,0,0,0,-20,'30以上'); fx({tsh:(45+w2/2)*k}); }
+    z.dim(-LH+40,0,-LH+40,D,8,''+D);
+    tx(250,-60,'外部'); tx(-170,130,'室内');
+    const u6={minTy:D+170};
+    NR.push([-315,D+58,'胴縁 '+cT,u6],[-3,D+85,'方立材 □-100×50(例)',u6],[sw+18,D+100,'額縁(例)',u6],[sw+44,40,'ALC用サッシ(模式)',u6],[sw+8,61.2,'アンカー(例)',u6]);
+    NL.push([sw/2,14,'シーリング材',{maxTy:-60}],[-29,2,'クリオンパテ',{maxTy:-85}],[-28,20,'タッピンねじ',{maxTy:-110}],[-200,D/2,'クリオンライト t='+D,{maxTy:-135}]);
+    cap2='サッシ廻りシーリング '+sw+'×10';
+    nx='縦枠は方立材(角形鋼管の例)の外面をパネルの小口にそろえ、小口をタッピンねじで留める(短辺から30以上)。パネルの小口とサッシの間(サッシの外面から深さ10)に外部側からシーリング材を充填する';
   } else {
     const LH=560,LV=420,mH=(u,w)=>[u,D+w],mW=(u,w)=>[D+w,u],yb=D+80,yt2=D+230;
     /* 一方のパネル(横)の小口を他方のパネル(縦)の外部側の面に目地10 をあけて突き付ける */
@@ -12351,9 +12563,112 @@ GEN.clion_lite=(b,P)=>{
   capFit(b,['クリオンライト ヨコ張り タテ胴縁 '+CLLV[v],'パネル厚 50(ALC薄形パネル)  胴縁 '+cT+(cap2?'  '+cap2:''),
     ...['パネルを横使いとし、縦胴縁にタッピンねじで留め、ねじ頭はクリオンパテで補修する',
       'ねじの位置はパネルの長辺(横目地)から75以上、短辺(小口)から30以上(資料のヨコ張り概略図による)',nx,
-      '目地は外部側にシーリング材とバックアップ材(シーリングの断面寸法は作図上の例)',
+      v>=5?'サッシ廻りのシーリング材は建具廻りの基本 15×10(幅20は周辺状況による例外)。サッシの形・見込み・アンカー・額縁は模式(例)':'目地は外部側にシーリング材とバックアップ材(シーリングの断面寸法は作図上の例)',
       '胴縁(C形鋼・角型鋼管)・ピースアングル・柱・梁の断面、躯体への取付け方法、ピッチは一例。個別の物件は現状に応じて設計・施工する',
       '出典 クリオンライト参考納まり図(ユーザー提供の資料)。採用時は最新の資料で確認する'].map((s,i)=>'注'+(i+1)+' '+s)]);
+};
+/* ラムダ 地下・屋上防水シリーズ(神島化学工業、ユーザー提供のカタログ ver.261)の屋上防水立上りの保護【GENVER315、lambda_roof】。
+   lmv 工法(LA-3 ハンガーレール・アルミ笠木/LA-5 ガードケースPE・アゴ下/LA-6 アルミ水切D-70)・lmc 下部(0 H型レール+レールブラケット/1 C型レール+スペーサー)。
+   局所座標:x=0 は防水層(立上り)の表面、y=0 は防水押えコンクリートの天端。パネル 15t は防水層から50以上離す。役物の断面は模式 */
+const LMV=['LA-3工法(ハンガーレール・アルミ笠木)','LA-5工法(ガードケースPE・アゴ下)','LA-6工法(アルミ水切D-70)'];
+GEN.lambda_roof=(b,P)=>{
+  const S=b.S,v=Math.max(0,Math.min(2,Math.round(+P.lmv||0))),cr=Math.round(+P.lmc||0)===1?1:0,Ss=5,k=S/Ss,z=signZ(b,k); b.dispS=Ss;
+  const {fx,tx}=clKit(b,z,k),NR=[],NL=[],th=2.5*TXK()*Ss,wl=s=>tw(s,th);
+  const wt=4,Hc=80,Ti=25,ys=-Hc-Ti-wt,xr=-wt,Tp=150,Ts=90,XR=330,xb=50,T=15,xf=xb+T,xc=xb+T/2,yB=ys-Ts,c=20,q=wt*.414,xL=xr-Tp,rv='ヒットリベット 5d×35L(ナイロン+SUS304)';
+  const yb0=cr?15:17;
+  let yt,yP,nx;
+  /* 躯体(RC スラブ・パラペット)。上部の形は工法による */
+  if(v===0){
+    const yT=440,xu=30,yS=yT-150; yt=yS-30; yP=yT-28;
+    z.pg([[xL,yB],[XR,yB],[XR,ys],[xr,ys],[xr,yS],[xu,yS],[xu,yT],[xL,yT]],'rc'); z.brkV(xL,yB-8,yT-60);
+    /* PCブラケット(t2.5):パラペット天端にフィッシャーS8で留め、パネルの上で18下げてハンガーレールを吊る */
+    const t=2.5,xa=xu-110,xs=xu+8;
+    z.pg([[xa,yT],[xs+t,yT],[xs+t,yT-18+t],[xf+6,yT-18+t],[xf+6,yT-18],[xs,yT-18],[xs,yT+t],[xa,yT+t]],'msolid');
+    z.pg([[xa,yT],[xs,yT],[xs,yT+t],[xa,yT+t]],'msolid');
+    [-3.5,3.5].forEach(d=>z.l(xu-70+d,yT,xu-70+d,yT-55,'dash')); z.r(xu-77,yT+t,14,4,'msolid');
+    /* ハンガーレール(下向きの溝、高さ30):パネル上端との隙間10・のみ込み20 */
+    const yr=yT-18,ya=yr-30;
+    z.pg([[xb-2.3,ya],[xb-.3,ya],[xb-.3,yr-2],[xf+.3,yr-2],[xf+.3,ya],[xf+2.3,ya],[xf+2.3,yr],[xb-2.3,yr]],'msolid');
+    z.r(xc-4,yr-2-3,8,3,'msolid'); z.r(xc-2.5,yr-2,5,20.5,'msolid'); z.r(xc-5,yT-18+t,10,4,'msolid');
+    /* アルミ笠木(別途工事、破線) */
+    const kz=yT+t+16;
+    [[xL-10,kz-50,xL-10,kz],[xL-10,kz,xf+12,kz-6],[xf+12,kz-6,xf+12,yr-30],[xf+12,yr-30,xf+7,yr-25]].forEach(([a,bq,cq,d])=>z.l(a,bq,cq,d,'dash'));
+    z.dim(xb-2.3,yP,xb-2.3,yT,3,'28'); fx();
+    z.dim(xf+2.3,ya,xf+2.3,yP,-9,'20'); fx({tsh:-5*k});
+    { const w=wl('10'); z.dim(xf+2.3,yP,xf+2.3,yr,-16,'10'); fx({tsh:(10+w/2)*k}); }
+    { const w=wl('25以上'); z.dim(0,yS-18,xu,yS-18,0,'25以上'); fx({tsh:(xf+12+w/2-xu/2)*k}); }
+    NR.push([xs+6,yT-17,'PCブラケット'],[xf+2.3,ya+8,'ハンガーレール'],[xc+2.5,yr+8,'六角ボルトナット W5/16"×12 SUS304']);
+    NL.push([xL-10,kz-25,'アルミ笠木・笠木ブラケット(別途工事)',{ord:9e5}],[xu-73,yT-30,'フィッシャーS8(PCブラケット取付けアンカー)',{ord:1e6}]);
+    nx='LA-3:上部はパラペット天端に PCブラケットをフィッシャーS8で留め、ハンガーレールを六角ボルトナット W5/16"×12(SUS304)で吊ってパネルの上端をのみ込む(のみ込み20・上端との隙間10)。パラペットは防水層の面から25以上出し、天端はアルミ笠木(別途工事)で覆う';
+  } else if(v===1){
+    const yS=340,xA=115,yA=yS+120; yt=yS-30; yP=yS-10;
+    z.pg([[xL,yB],[XR,yB],[XR,ys],[xr,ys],[xr,yS],[xA,yS],[xA,yA],[xL,yA]],'rc'); z.brkH(xL-8,xA+8,yA); z.brkV(xL,yB-8,yA+8);
+    /* ガードケースPE(下向きの溝 28×25、t2)をアゴの下面にヒットリベットで留める。両側にバッカー、外側の入隅にシーリング(別途工事) */
+    const g0=xc-14,g1=xc+14,yg=yS-25;
+    z.pg([[g0,yg],[g0+2,yg],[g0+2,yS-2],[g1-2,yS-2],[g1-2,yg],[g1,yg],[g1,yS],[g0,yS]],'msolid');
+    z.r(g0+2,yg+2,xb-g0-2,10,'bk'); z.r(xf,yg+2,g1-2-xf,10,'bk');
+    z.pg([[g0,yS],[g0-8,yS],[g0,yS-8]],'seal'); z.pg([[g1,yS],[g1+8,yS],[g1,yS-8]],'seal');
+    z.r(xc-4,yS-2-2,8,2,'msolid'); [-2.5,2.5].forEach(d=>z.l(xc+d,yS,xc+d,yS+35,'dash'));
+    z.dim(0,yA,xA,yA,4,'100以上'); fx();
+    z.dim(g1,yg,g1,yS,-8,'25'); fx();
+    NR.push([g1,yS-14,'ガードケースPE'],[xf+2,yg+7,'バッカー'],[g1+3,yS-3,'シーリング(別途工事)'],[xc+2.5,yS+30,rv]);
+    nx='LA-5:上部はアゴの下面に ガードケースPE(28×25)をヒットリベットで留め、パネルの上端を差し込む(両側にバッカー、外側はシーリング 別途工事)。アゴは防水層の面から100以上出す';
+  } else {
+    const yM=390,yTop=yM+110; yt=yM-80; yP=yM-20;
+    z.pg([[xL,yB],[XR,yB],[XR,ys],[xr,ys],[xr,yTop],[xL,yTop]],'rc'); z.brkH(xL-8,xr+8,yTop); z.brkV(xL,yB-8,yTop+8);
+    /* アルミ水切D-70(出70・高さ60、模式):背板を RC面にヒットリベットで留め、天端の入隅にシーリング(別途工事)。前板と受け板でパネルの上端をのみ込む(30) */
+    const t=2,x7=70;
+    z.pg([[xr,yM],[x7,yM-6],[x7,yM-50],[x7-t,yM-50],[x7-t,yM-6-t+.2],[xr+t,yM-t-.1],[xr+t,yM-60],[xr,yM-60]],'msolid');
+    z.pg([[xb-4.5,yM-10],[xb-2.5,yM-10],[xb-2.5,yM-50],[xb-4.5,yM-50]],'msolid'); z.l(xb-4.5,yM-10,xb-4.5,yM-3.8,'out'); z.l(xb-2.5,yM-10,xb-2.5,yM-3.6,'out');
+    z.pg([[xr,yM],[xr+12,yM-1],[xr,yM+14]],'seal');
+    [-2.5,2.5].forEach(d=>z.l(xr+t,yM-30+d,xr-35,yM-30+d,'dash')); z.r(xr+t,yM-34,2,8,'msolid');
+    z.dim(xr,yM,x7,yM,8,'70'); fx();
+    z.dim(x7,yM-50,x7,yP,-9,'30'); fx();
+    { const w=wl('10'); z.dim(x7,yP,x7,yM-10,-16,'10'); fx({tsh:-(5+w/2)*k}); }
+    z.dim(x7,yM-60,x7,yM,-23,'60'); fx();
+    z.dim(xr,yt,xr,yM,10,'80以上'); fx();
+    NR.push([x7,yM-40,'アルミ水切 D-70']);
+    NL.push([xr+5,yM+3,'シーリング材(別途工事)'],[xr-20,yM-32.5,rv]);
+    nx='LA-6:上部はアルミ水切D-70(出70・高さ60)を RC面にヒットリベットで留め、パネルの上端をのみ込む(30、上端との隙間10)。水切の天端は防水層の端部から80以上上げ、天端の入隅にシーリング材(別途工事)';
+  }
+  /* 入隅の面取り・防水層(立上り〜スラブ)・断熱材・緩衝材・防水押えコンクリート */
+  z.pg([[xr,ys],[xr+c,ys],[xr,ys+c]],'mortar');
+  z.pg([[xr,yt],[xr,ys+c],[xr+c,ys],[XR,ys],[XR,ys+wt],[xr+c+q,ys+wt],[0,ys+c+q],[0,yt]],'water');
+  z.pg([[0,-Hc],[0,ys+c+q],[xr+c+q,-Hc-Ti],[XR,-Hc-Ti],[XR,-Hc]],'ins');
+  z.r(0,-Hc,30,Hc,'jfill'); z.r(30,-Hc,XR-30,Hc,'mortar'); z.brkV(XR,yB-8,8); z.brkH(xL-8,XR+8,yB);
+  /* 防水層の端部:押え金物・シーリング(例) */
+  z.r(0,yt-25,3,25,'msolid'); z.pg([[xr,yt],[8,yt],[xr,yt+12]],'seal'); [-2,2].forEach(d=>z.l(3,yt-12+d,xr-30,yt-12+d,'dash'));
+  /* ラムダブラインドパネル 15t(中空、模式) */
+  z.r(xb,yb0,T,yP-yb0,'air'); z.l(xb+3,yb0+4,xb+3,yP-4,'thin'); z.l(xf-3,yb0+4,xf-3,yP-4,'thin');
+  /* 下部:H型レール+レールブラケット/C型レール+スペーサー、ヒットリベットで押えコンクリートに留める */
+  if(!cr){
+    z.pg([[xc-13,0],[xc+13,0],[xc+13,7],[xc+11,7],[xc+11,3],[xc-11,3],[xc-11,7],[xc-13,7]],'msolid');
+    z.pg([[xb-2.3,15],[xf+2.3,15],[xf+2.3,27],[xf+.3,27],[xf+.3,17],[xb-.3,17],[xb-.3,27],[xb-2.3,27]],'msolid');
+    z.r(xc-10,3,2,12,'msolid'); z.r(xc+8,3,2,12,'msolid'); z.r(xc-4,3,8,2,'msolid');
+    { const w=wl('10'); z.dim(xf+2.3,17,xf+2.3,27,-9,'10'); fx({tsh:(10+w/2)*k}); }
+    z.dim(xf+2.3,0,xf+2.3,17,-16,'17'); fx({tsh:5*k});
+    NR.push([xf+2.3,24,'H型レール'],[xc+13,5,'レールブラケット']);
+  } else {
+    z.pg([[xc-12,0],[xc+12,0],[xc+12,5],[xc-12,5]],'msolid');
+    z.pg([[xb-2.3,5],[xf+2.3,5],[xf+2.3,25],[xf+.3,25],[xf+.3,7],[xb-.3,7],[xb-.3,25],[xb-2.3,25]],'msolid');
+    z.r(xc-4,7,8,2,'msolid');
+    { const w=wl('5'); z.dim(xf+2.3,0,xf+2.3,5,-9,'5'); fx({tsh:-(2.5+3+w/2)*k}); }
+    z.dim(xf+2.3,0,xf+2.3,15,-16,'15'); fx({tsh:5*k}); z.dim(xf+2.3,0,xf+2.3,25,-23,'25'); fx();
+    NR.push([xf+2.3,20,'C型レール'],[xc+12,2.5,'スペーサー']);
+  }
+  [-2.5,2.5].forEach(d=>z.l(xc+d,0,xc+d,-35,'dash'));
+  { const w=wl('50以上'),yD=(yb0+yP)/2-40; z.dim(0,yD,xb,yD,0,'50以上'); fx({tsh:(xf+12+w/2-xb/2)*k}); }
+  { const w=wl('30以上'); z.dim(0,0,30,0,4,'30以上'); fx({tsh:-(15+4+w/2)*k}); }
+  tx(240,(yb0+yP)/2,'屋上側');
+  NR.push([xf,(yb0+yP)/2+40,'ラムダブラインドパネル(15t)'],[xc+2.5,-28,rv,{ord:-999}],[300,-30,'防水押えコンクリート',{ord:-1000}],[270,-Hc-Ti/2,'断熱材',{ord:-1001}],[240,ys+wt/2,'防水層',{ord:-1002}]);
+  NL.push([1.5,yt-14,'防水層の押え金物・シーリング(例)'],[15,-45,'緩衝材',{maxTy:-80}]);
+  clNotes(z,NR,NL);
+  capFit(b,['ラムダブラインドパネル 屋上防水立上りの保護 '+LMV[v],'パネル 15t(押出成形セメント板)  防水層からの離れ 50以上  緩衝材 30以上  下部 '+(cr?'C型レール+スペーサー':'H型レール+レールブラケット'),
+    ...['パネルは防水立上りの前に50以上離して立て、下部は'+(cr?'C型レール(スペーサー5の上)':'H型レール(レールブラケットの上)')+'で受けてヒットリベット 5d×35L(ナイロン+SUS304)で防水押えコンクリートに留める',
+      nx,
+      '防水押えコンクリートと立上りの間に緩衝材(30以上)を入れる。防水層・断熱材・押えコンクリートの厚さ、防水層の端部の押え金物・シーリング、パラペットの形は例',
+      'レール・ブラケット・ガードケース・水切の断面形状は模式(寸法は資料による)',
+      '出典 神島化学工業 ラムダ 地下・屋上防水シリーズ(ユーザー提供のカタログ)。採用時は最新の資料で確認する'].map((s,i)=>'注'+(i+1)+' '+s)]);
 };
 /* ヘーベル・クラディングシステム HRC構法 設計施工標準図(旭化成建材 2024年2月、ユーザー提供の PDF)の一般部納まり図・コーナー部納まり図【GENVER281、hebel_hrc】。
    hcv 図: 0 一般部 縦断面(上下の躯体=梁・立上りに定規アングルで取り付ける)/1 コーナー部 平断面(スマートコーナーパネル仕様)/2 同(平パネル仕様)/3〜6 開口部廻り(一般パネル・DKパネル、縦枠 平断面/上枠・下枠 縦断面)【GENVER282】/7 躯体取合部 平断面(パネルの端部を RC躯体の面に目地20で突き付ける)【GENVER283】/8 開口補強材配置例(腰窓タイプ)縦断面【GENVER284】。hlt パネル厚 100・125・150。hcj コーナー部の目地幅 10〜20。
@@ -23939,12 +24254,12 @@ const CATS=[
   {id:'door',name:'建具取合い(鋼製建具)'},
   {id:'roof',name:'屋上 パラペット・防水'}
 ];
-const DEF={srv:0,srL:900,wfe:0,srm:0,oss:0,wdk:0,wdh:200,trv:0,kav:0,dbv:0,dbn:2,dbw:1200,kfv:0,kfw:1500,kfl:900,tfv:0,tfw:300,tfd:300,hcv:0,hcj:15,wce:0,htv:0,htw:15,hyv:0,hyc:0,hyj:10,cly:0,clc:80,clj:10,clt:100,clr:0,clo:0,cot:100,cou:0,cll:0,hlv:0,hlt:100,hls:0,hlh:0,hlr:0,ygk:0,ygo:0,ygi:0,ygv:0,ygq:0,ygj:0,ygm:0,sgn:0,sga:0,srk:0,sxk:0,sxv:0,psv:0,psa:200,gbv:0,gdf:4,hsv:0,hsh:600,hsw:0,hsl:700,rhv:0,vtv:0,vtw:600,vtl:800,sgw:0,sgh:0,sgl:0,khv:0,khw:0,khh:0,khc:0,khd:0,khl:0,ydv:0,ydk:0,ydT:280,ydR:175,ydF:3500,ydW:1400,ydL:1400,ydH:0,kcv:0,kcT:300,kcR:160,kch:0,sdw:0,sdh:0,dfk:0,dfd:100,dfm:0,dfi:0,qbk:0,qbf:0,qbe:0,qbt:0,qbm:0,qbs:0,qbr:0,cxk:0,cxv:0,cxb:0,cxg:0,cxj:0,odv:0,odk:0,odq:0,odc:0,odg:0,odb:0,odw:0,odh:0,odl:0,wkr:0,fcr:0,fcx:0,fco:0,frm:0,frt:0,frs:0,ldv:0,ldr:0,ldw:0,ldh:0,ldy:0,ldH:0,ldc:0,ldp:0,lfr:0,hbv:0,hba:0,hbw:0,hbp:0,hbt:0,iev:0,iek:0,iem:0,iet:0,iea:0,ieb:0,prt:0,prg:-1,prm:0,prn:0,bzv:0,bzk:0,bza:0,bzg:200,bzh:250,bzl:6000,bzs:2800,ckk:0,ckv:0,ckd:600,ckt:0,cks:9,ckg:30,ckr:20,ckn:2,qsk:0,qsv:0,qso:0,qsf:0,qsw:30,qst:150,qsd:30,zwk:0,zwv:0,zwa:0,zwr:0,zwt:200,gvk:0,gvv:0,gvt:0,gvh:2,gvw:0,jdk:0,jdv:0,jdw:0,jdh:0,jds:0,tak:0,tav:0,tas:0,tat:0,taf:0,rgk:0,rgv:0,rgb:0,rgr:0,rgd:0,rgs:0,rgt:0,rgq:0,krk:0,krv:0,krw:0,krh:0,kre:150,kra:500,krp:600,krc:0,krs:0,zfk:0,zfv:0,zfc:0,zfm:0,zfw:0,zfh:0,zft:0,mpk:0,mpv:0,mpu:0,mpj:0,mpt:0,mph:0,rzv:0,rzg:0,rzh:0,rzw:1800,rzt:1500,rze:150,rzp:500,awv:0,awg:0,aww:1800,awh:1500,awe:150,awp:500,usv:0,usb:0,usr:0,usg:0,usf:0,mok:0,mov:0,mob:0,mow:0,moh:0,mot:0,mof:0,bnk:0,bnv:0,bnw:0,bnh:0,srv:0,shv:0,shk:0,shm:0,shd:0,sha:0,shw:0,shh:0,gkv:0,gka:0,gkj:0,gkt:0,gks:0,kwv:0,kwa:0,kwt:0,kwj:0,kwp:0,kwk:0,jgv:0,jgs:0,jgc:0,jgt:0,jgo:0,jgw:0,jgh:0,ykv:0,yks:0,ykj:0,ykb:0,ykh:0,fzk:0,fzv:0,fzp:0,fzw:0,fzh:0,fzb:0,fzm:0,fzn:0,isv:0,isk:0,isa:0,ist:0,isw:0,ish:0,ksv:0,ksp:0,ksn:0,ksw:0,ksh:0,kst:0,kss:0,ksb:0,fdv:0,fdc:0,fdk:0,fdf:0,fdw:0,fdh:0,fdt:0,wuv:0,wub:0,wus:0,wut:0,wuh:0,ssv:0,sst:0,ssw:0,sso:0,ssj:0,sss:0,ssh:0,tgv:0,tgm:0,tgw:0,tgh:0,tgt:0,tgj:0,tgr:0,tgp:0,sfv:0,sft:0,sfo:0,sfj:0,sfs:0,sfe:0,sfr:0,sfl:0,sfu:0,tfk:0,tfb:0,tfh:0,tft:0,tfj:0,tfo:0,tfe:0,tfp:0,cya:0,cyb:0,cyc:0,cyx:0,cyw:0,cyo:0,cyn:0,mra:0,mrb:0,mrc:0,mrx:0,mry:0,mrz:0,fra:0,frb:0,frc:0,frd:0,fre:0,gbv:0,gbk:0,gbs:0,gbt:0,gbj:0,gbe:0,gbw:0,gbh:0,gzk:0,gzt:0,gzh:12,gza:0,gzb:0,gzc:0,gzx:1,jkk:0,jkp:0,jkv:0,jkh:0,jkn:0,jkt:0,jkd:0,jke:0,prb:1,prs:1,prv:0,prp:0,prq:0,prx:0,bkk:0,bkv:0,bkt:0,bkh:0,bkp:0,bkd:0,bkj:0,abk:0,abm:0,abd:0,abt:0,abp:0,abv:0,fpk:0,fpv:0,fpt:0,fph:400,fpw:200,fpc:300,fpd:0,kmv:0,kmb:0,kmf:0,kmg:0,lmk:0,lmb:0,lmf:0,spv:0,spw:150,sph:12,spm:0,spe:0,spx:0,nsk:0,nsf:0,nsw:1400,nst:5,nsl:2000,afk:0,aft:100,afw:600,afb:150,afl:500,afu:0,tpk:0,tph:0,tpa:0,mtv:0,mtw:0,mth:0,mdk:0,mdv:0,mdw:0,mdh:0,msv:0,msw:0,msh:0,mgv:0,mgw:0,mgh:0,mgd:0,ifk:0,ifw:0,ifh:0,ifg:0,ifd:0,csv:0,csl:0,csw:0,csh:0,csd:0,cpw:0,cpd:0,cps:0,wkk:0,wkj:0,wkc:0,wkn:0,wkb:0,wku:0,wke:0,pvk:0,pvj:0,pvt:0,pvb:0,pvl:0,pvn:0,tmk:0,tmv:0,tmh:0,tml:0,tms:0,mhk:0,mhh:0,mhd:0,mhs:0,gsk:0,gsh:0,rmk:0,rmc:0,rmh:0,rmn:0,rmf:0,ugk:0,ugn:3,ugm:1,ugh:0,ugb:300,ugf:100,cuk:0,cuy:0,cuw:500,rtv:0,rth:2000,rtl:1600,rtt:200,rtu:400,rtw:150,rtx:250,rtd:400,rtg:1,pnk:0,pnv:0,pnt:0,pnj:15,pnw:600,pnh:3600,pnu:0,pnb:0,cdk:0,cdn:0,cdo:600,cdw:65,xck:9,xcm:0,xcr:0,xcb:0,xcv:0,idk:0,idb:0,idm:0,idw:150,idv:0,idf:0,ack:0,acw:250,acb:0,acm:30,acv:0,guk:0,gud:100,guo:0,gui:0,guv:0,gum:1,guh:8000,guf:3600,ttk:0,ttm:0,ttt:30,ttj:0,ttw:10,ttd:10,ttp:0,mrf:0,mrm:0,mrt:25,mrh:0,eck:0,ecb:0,eci:0,ecp:250,ect:25,apk:0,apb:0,apv:0,apg:0,apt:25,apw:1000,aph:1000,wvk:0,wvv:0,rsk:1,rsj:0,rsw:20,rsd:10,rsn:25,swv:0,swd:200,swo:0,swh:150,pck:0,pcb:0,pcs:0,pcg:0,pcr:0,pcd:0,pco:0,pcq:0,pcu:0,mab:0,plk:0,ftk:15,ftm:0,ftb:0,ftd:0,fte:0,ftx:0,wqk:0,wqs:0,wqy:0,wzk:0,wzs:1,wzt:0,gfk:0,gfn:0,gfw:910,gfh:0,mck:0,mcu:0,mcm:0,mcf:0,mcd:0,mcs:0,mct:0,wgb:2,wgs:0,gjk:0,gjt:12.5,fwk:0,fwv:0,fwm:0,fwt:0,fwu:0,fck:0,fcs:0,fcb:0,fsv:0,fsg:0,fst:2,fcp:0,fpb:0,wsk:0,wcv:0,pjv:0,pji:0,pjw:12000,pjd:9000,wmt:0,wsg:0,wsw:0,wtk:0,wtp:0,wpm:30,wpk:0,wps:0,wpe:0,wpc:80,sjp:0,sjb:-1,sjf:0,sjw:0,sjd:0,cfh:1800,cfl:5400,cfk:0,cfd:300,lfk:0,lfs:0,lfh:3500,lfc:2500,lfw:1000,lfo:2100,lfp:0,sgk:0,sgc:20,sge:40,rpk:0,rph:50,rpw:180,chv:0,chd:300,cht:50,chh:150,chw:150,tqk:0,tqv:0,wfk:0,wfz:0,wfa:0,wfw:0,wfd:0,wmk:0,wmw:0,wmd:0,wck:0,wcw:0,wcd:0,fxk:0,fxv:0,fxu:0,fxn:2,fxp:0,fxe:0,fxh:0,tbk:0,tbf:0,tbw:0,tbd:0,tbo:0,wsh:2,wew:0,weh:0,wer:0,weh2:400,wen:1,wem:0,dek:0,dew:0,deh:2000,deg:0,dgl:0,deo:450,dgt:0,srn:2,srh:1100,hrm:0,skv:0,trk:0,cnk:0,cnh:0,cnw:400,cnv:0,cnl:1500,cnc:1200,kct:0,kcw:120,fcw:120,fch:990,fcf:100,fcv:0,fcl:1800,fcd:600,fco:0,kak:0,cok:0,cod:100,cins:1,rhk:0,osv:0,wwv:0,wbw:0,wpst:40,stv:0,gtw:500,gtd:400,rjk:0,rjt:25,drk:0,drv:0,sdk:0,sdv:0,bw2:200,tfm:0,odm:0,bdw:0,tdw:200,tdd:150,tdh:240,tim:0,tii:0,vth:200,gav:0,gah:300,pov:0,pow:480,pol:600,poh:300,rbk:0,rbw:0,wrv:0,dab:0,dai:0,rdm:0,cbk:0,ppt:0,pwt:0,dair:0,stm:0,stt:0,cwv:0,cwd:300,ppk:0,ppi:1,dsw:15,dkm:0,tlm:0,tlv:0,cbi:1,kgw:0,jwv:0,kkt:0,kkh:900,kkw:0,wcas:0,wjf:1,wfr:0,insT:50,cgj:0,bcs:0,rfh:1100,dwi:0,lnd:200,lnh:1200,hrw:0,hr2:0,hrh:800,srw:45,pins:0,wfh:180,rdp:0,rdi:0,kfm:0,dext:0,dit:25,dkt:0,kanchi:0,rfins:0,lw:600,wp:0,alct:100,cbt:0,kzw:0,wins:0,zen:0,ph:400,kasa:0,sh:500,ah:180,dwall:0,dtype:0,wj:0,gl:0,glg:12,dh:300,sj:0,snd:0,cext:0,stud:65,pbn:1,bt:12.5,mortar:30,hb:60,leg:130,slab:200,ins:1,rc:180,gap:25,plen:450,ct:9.5,cn:2,tileT:10,carpet:6,step:10,curbH:150,upH:250,opening:600};
+const DEF={srv:0,srL:900,wfe:0,srm:0,oss:0,wdk:0,wdh:200,trv:0,kav:0,dbv:0,dbn:2,dbw:1200,kfv:0,kfw:1500,kfl:900,tfv:0,tfw:300,tfd:300,hcv:0,hcj:15,wce:0,htv:0,htw:15,hyv:0,hyc:0,hyj:10,cly:0,clc:80,clj:10,clt:100,clr:0,clo:0,cot:100,cou:0,cll:0,lmv:0,lmc:0,hlv:0,hlt:100,hls:0,hlh:0,hlr:0,ygk:0,ygo:0,ygi:0,ygv:0,ygq:0,ygj:0,ygm:0,sgn:0,sga:0,srk:0,sxk:0,sxv:0,psv:0,psa:200,gbv:0,gdf:4,hsv:0,hsh:600,hsw:0,hsl:700,rhv:0,vtv:0,vtw:600,vtl:800,sgw:0,sgh:0,sgl:0,khv:0,khw:0,khh:0,khc:0,khd:0,khl:0,ydv:0,ydk:0,ydT:280,ydR:175,ydF:3500,ydW:1400,ydL:1400,ydH:0,kcv:0,kcT:300,kcR:160,kch:0,sdw:0,sdh:0,dfk:0,dfd:100,dfm:0,dfi:0,qbk:0,qbf:0,qbe:0,qbt:0,qbm:0,qbs:0,qbr:0,cxk:0,cxv:0,cxb:0,cxg:0,cxj:0,odv:0,odk:0,odq:0,odc:0,odg:0,odb:0,odw:0,odh:0,odl:0,wkr:0,fcr:0,fcx:0,fco:0,frm:0,frt:0,frs:0,ldv:0,ldr:0,ldw:0,ldh:0,ldy:0,ldH:0,ldc:0,ldp:0,lfr:0,hbv:0,hba:0,hbw:0,hbp:0,hbt:0,iev:0,iek:0,iem:0,iet:0,iea:0,ieb:0,prt:0,prg:-1,prm:0,prn:0,bzv:0,bzk:0,bza:0,bzg:200,bzh:250,bzl:6000,bzs:2800,ckk:0,ckv:0,ckd:600,ckt:0,cks:9,ckg:30,ckr:20,ckn:2,qsk:0,qsv:0,qso:0,qsf:0,qsw:30,qst:150,qsd:30,zwk:0,zwv:0,zwa:0,zwr:0,zwt:200,gvk:0,gvv:0,gvt:0,gvh:2,gvw:0,jdk:0,jdv:0,jdw:0,jdh:0,jds:0,tak:0,tav:0,tas:0,tat:0,taf:0,rgk:0,rgv:0,rgb:0,rgr:0,rgd:0,rgs:0,rgt:0,rgq:0,krk:0,krv:0,krw:0,krh:0,kre:150,kra:500,krp:600,krc:0,krs:0,zfk:0,zfv:0,zfc:0,zfm:0,zfw:0,zfh:0,zft:0,mpk:0,mpv:0,mpu:0,mpj:0,mpt:0,mph:0,rzv:0,rzg:0,rzh:0,rzw:1800,rzt:1500,rze:150,rzp:500,awv:0,awg:0,aww:1800,awh:1500,awe:150,awp:500,usv:0,usb:0,usr:0,usg:0,usf:0,mok:0,mov:0,mob:0,mow:0,moh:0,mot:0,mof:0,bnk:0,bnv:0,bnw:0,bnh:0,srv:0,shv:0,shk:0,shm:0,shd:0,sha:0,shw:0,shh:0,gkv:0,gka:0,gkj:0,gkt:0,gks:0,kwv:0,kwa:0,kwt:0,kwj:0,kwp:0,kwk:0,jgv:0,jgs:0,jgc:0,jgt:0,jgo:0,jgw:0,jgh:0,ykv:0,yks:0,ykj:0,ykb:0,ykh:0,fzk:0,fzv:0,fzp:0,fzw:0,fzh:0,fzb:0,fzm:0,fzn:0,isv:0,isk:0,isa:0,ist:0,isw:0,ish:0,ksv:0,ksp:0,ksn:0,ksw:0,ksh:0,kst:0,kss:0,ksb:0,fdv:0,fdc:0,fdk:0,fdf:0,fdw:0,fdh:0,fdt:0,wuv:0,wub:0,wus:0,wut:0,wuh:0,ssv:0,sst:0,ssw:0,sso:0,ssj:0,sss:0,ssh:0,tgv:0,tgm:0,tgw:0,tgh:0,tgt:0,tgj:0,tgr:0,tgp:0,sfv:0,sft:0,sfo:0,sfj:0,sfs:0,sfe:0,sfr:0,sfl:0,sfu:0,tfk:0,tfb:0,tfh:0,tft:0,tfj:0,tfo:0,tfe:0,tfp:0,cya:0,cyb:0,cyc:0,cyx:0,cyw:0,cyo:0,cyn:0,mra:0,mrb:0,mrc:0,mrx:0,mry:0,mrz:0,fra:0,frb:0,frc:0,frd:0,fre:0,gbv:0,gbk:0,gbs:0,gbt:0,gbj:0,gbe:0,gbw:0,gbh:0,gzk:0,gzt:0,gzh:12,gza:0,gzb:0,gzc:0,gzx:1,jkk:0,jkp:0,jkv:0,jkh:0,jkn:0,jkt:0,jkd:0,jke:0,prb:1,prs:1,prv:0,prp:0,prq:0,prx:0,bkk:0,bkv:0,bkt:0,bkh:0,bkp:0,bkd:0,bkj:0,abk:0,abm:0,abd:0,abt:0,abp:0,abv:0,fpk:0,fpv:0,fpt:0,fph:400,fpw:200,fpc:300,fpd:0,kmv:0,kmb:0,kmf:0,kmg:0,lmk:0,lmb:0,lmf:0,spv:0,spw:150,sph:12,spm:0,spe:0,spx:0,nsk:0,nsf:0,nsw:1400,nst:5,nsl:2000,afk:0,aft:100,afw:600,afb:150,afl:500,afu:0,tpk:0,tph:0,tpa:0,mtv:0,mtw:0,mth:0,mdk:0,mdv:0,mdw:0,mdh:0,msv:0,msw:0,msh:0,mgv:0,mgw:0,mgh:0,mgd:0,ifk:0,ifw:0,ifh:0,ifg:0,ifd:0,csv:0,csl:0,csw:0,csh:0,csd:0,cpw:0,cpd:0,cps:0,wkk:0,wkj:0,wkc:0,wkn:0,wkb:0,wku:0,wke:0,pvk:0,pvj:0,pvt:0,pvb:0,pvl:0,pvn:0,tmk:0,tmv:0,tmh:0,tml:0,tms:0,mhk:0,mhh:0,mhd:0,mhs:0,gsk:0,gsh:0,rmk:0,rmc:0,rmh:0,rmn:0,rmf:0,ugk:0,ugn:3,ugm:1,ugh:0,ugb:300,ugf:100,cuk:0,cuy:0,cuw:500,rtv:0,rth:2000,rtl:1600,rtt:200,rtu:400,rtw:150,rtx:250,rtd:400,rtg:1,pnk:0,pnv:0,pnt:0,pnj:15,pnw:600,pnh:3600,pnu:0,pnb:0,cdk:0,cdn:0,cdo:600,cdw:65,xck:9,xcm:0,xcr:0,xcb:0,xcv:0,idk:0,idb:0,idm:0,idw:150,idv:0,idf:0,ack:0,acw:250,acb:0,acm:30,acv:0,guk:0,gud:100,guo:0,gui:0,guv:0,gum:1,guh:8000,guf:3600,ttk:0,ttm:0,ttt:30,ttj:0,ttw:10,ttd:10,ttp:0,mrf:0,mrm:0,mrt:25,mrh:0,eck:0,ecb:0,eci:0,ecp:250,ect:25,apk:0,apb:0,apv:0,apg:0,apt:25,apw:1000,aph:1000,wvk:0,wvv:0,rsk:1,rsj:0,rsw:20,rsd:10,rsn:25,swv:0,swd:200,swo:0,swh:150,pck:0,pcb:0,pcs:0,pcg:0,pcr:0,pcd:0,pco:0,pcq:0,pcu:0,mab:0,plk:0,ftk:15,ftm:0,ftb:0,ftd:0,fte:0,ftx:0,wqk:0,wqs:0,wqy:0,wzk:0,wzs:1,wzt:0,gfk:0,gfn:0,gfw:910,gfh:0,mck:0,mcu:0,mcm:0,mcf:0,mcd:0,mcs:0,mct:0,wgb:2,wgs:0,gjk:0,gjt:12.5,fwk:0,fwv:0,fwm:0,fwt:0,fwu:0,fck:0,fcs:0,fcb:0,fsv:0,fsg:0,fst:2,fcp:0,fpb:0,wsk:0,wcv:0,pjv:0,pji:0,pjw:12000,pjd:9000,wmt:0,wsg:0,wsw:0,wtk:0,wtp:0,wpm:30,wpk:0,wps:0,wpe:0,wpc:80,sjp:0,sjb:-1,sjf:0,sjw:0,sjd:0,cfh:1800,cfl:5400,cfk:0,cfd:300,lfk:0,lfs:0,lfh:3500,lfc:2500,lfw:1000,lfo:2100,lfp:0,sgk:0,sgc:20,sge:40,rpk:0,rph:50,rpw:180,chv:0,chd:300,cht:50,chh:150,chw:150,tqk:0,tqv:0,wfk:0,wfz:0,wfa:0,wfw:0,wfd:0,wmk:0,wmw:0,wmd:0,wck:0,wcw:0,wcd:0,fxk:0,fxv:0,fxu:0,fxn:2,fxp:0,fxe:0,fxh:0,tbk:0,tbf:0,tbw:0,tbd:0,tbo:0,wsh:2,wew:0,weh:0,wer:0,weh2:400,wen:1,wem:0,dek:0,dew:0,deh:2000,deg:0,dgl:0,deo:450,dgt:0,srn:2,srh:1100,hrm:0,skv:0,trk:0,cnk:0,cnh:0,cnw:400,cnv:0,cnl:1500,cnc:1200,kct:0,kcw:120,fcw:120,fch:990,fcf:100,fcv:0,fcl:1800,fcd:600,fco:0,kak:0,cok:0,cod:100,cins:1,rhk:0,osv:0,wwv:0,wbw:0,wpst:40,stv:0,gtw:500,gtd:400,rjk:0,rjt:25,drk:0,drv:0,sdk:0,sdv:0,bw2:200,tfm:0,odm:0,bdw:0,tdw:200,tdd:150,tdh:240,tim:0,tii:0,vth:200,gav:0,gah:300,pov:0,pow:480,pol:600,poh:300,rbk:0,rbw:0,wrv:0,dab:0,dai:0,rdm:0,cbk:0,ppt:0,pwt:0,dair:0,stm:0,stt:0,cwv:0,cwd:300,ppk:0,ppi:1,dsw:15,dkm:0,tlm:0,tlv:0,cbi:1,kgw:0,jwv:0,kkt:0,kkh:900,kkw:0,wcas:0,wjf:1,wfr:0,insT:50,cgj:0,bcs:0,rfh:1100,dwi:0,lnd:200,lnh:1200,hrw:0,hr2:0,hrh:800,srw:45,pins:0,wfh:180,rdp:0,rdi:0,kfm:0,dext:0,dit:25,dkt:0,kanchi:0,rfins:0,lw:600,wp:0,alct:100,cbt:0,kzw:0,wins:0,zen:0,ph:400,kasa:0,sh:500,ah:180,dwall:0,dtype:0,wj:0,gl:0,glg:12,dh:300,sj:0,snd:0,cext:0,stud:65,pbn:1,bt:12.5,mortar:30,hb:60,leg:130,slab:200,ins:1,rc:180,gap:25,plen:450,ct:9.5,cn:2,tileT:10,carpet:6,step:10,curbH:150,upH:250,opening:600};
 const PSPEC={
   htv:{l:'図(ヘーベル 現場タイル張り 伸縮目地)',o:HTV.map((n,i)=>[i,n])},htw:{l:'パネル伸縮目地の幅(10〜20、①③・コーナー部)'},
   hcv:{l:'図(ヘーベル HRC構法)',o:HCV.map((n,i)=>[i,n])},hcj:{l:'コーナー部の目地幅(10〜20、ヘーベル HRC構法)'},
   cly:{l:'図(クリオン 横壁アンカー構法)',o:CLYV.map((n,i)=>[i,n])},clc:{l:'クリアランス(クリオン 横壁 80〜100)',o:[[80,'80'],[100,'100']]},clj:{l:'縦目地・自重受けの横目地の幅(10〜20)'},clt:{l:'パネル厚(クリオン 外壁)',o:[[100,'100'],[120,'120'],[150,'150']]},
-  clr:{l:'図(クリオン CDR構法 現場タイル張り)',o:CLCV.map((n,i)=>[i,n])},clo:{l:'図(クリオン OR構法)',o:CLOV.map((n,i)=>[i,n])},cot:{l:'パネル厚(クリオン 屋根・床)',o:[[80,'80'],[100,'100'],[120,'120'],[150,'150']]},cou:{l:'用途(クリオン OR構法)',o:CLOU.map((n,i)=>[i,n])},cll:{l:'図(クリオンライト ヨコ張り)',o:CLLV.map((n,i)=>[i,n])},
+  clr:{l:'図(クリオン CDR構法 現場タイル張り)',o:CLCV.map((n,i)=>[i,n])},clo:{l:'図(クリオン OR構法)',o:CLOV.map((n,i)=>[i,n])},cot:{l:'パネル厚(クリオン 屋根・床)',o:[[80,'80'],[100,'100'],[120,'120'],[150,'150']]},cou:{l:'用途(クリオン OR構法)',o:CLOU.map((n,i)=>[i,n])},cll:{l:'図(クリオンライト ヨコ張り)',o:CLLV.map((n,i)=>[i,n])},lmv:{l:'工法(ラムダ 防水立上り保護)',o:LMV.map((n,i)=>[i,n])},lmc:{l:'下部の納まり(ラムダ)',o:[[0,'H型レール+レールブラケット'],[1,'C型レール+スペーサー']]},
   hyv:{l:'図(ヘーベル 横壁HDR構法)',o:HYV.map((n,i)=>[i,n])},hyc:{l:'クリアランス(ヘーベル 横壁HDR)',o:HYC.map((n,i)=>[i,n])},hyj:{l:'自重受け金具の横目地・縦目地の幅(10〜20)'},
   hlv:{l:'図(ヘーベル 縦壁HDR構法・ロッキンウォール)',o:HLV.map((n,i)=>[i,n])},hlr:{l:'立上り部の外部側(ヘーベル ロッキンウォール)',o:HLR.map((n,i)=>[i,n])},hlt:{l:'パネル厚(ヘーベル)',o:[[100,'100'],[125,'125'],[150,'150']]},hls:{l:'構法(ヘーベル 縦壁HDR)',o:HLS.map((n,i)=>[i,n])},hlh:{l:'パラペットのはね出し(アンカー鋼棒〜上端)。0で6D(6D超の図は6D+200)'},
   ygk:{l:'商品名(吉野石膏 耐火遮音システム 2026年11月版)',o:YGP.map((p,i)=>[i,p.n])},ygo:{l:'オプション仕様(遮音のWI系・耐火の目透かし)',o:YGO.map((n,i)=>[i,n])},ygv:{l:'図(吉野石膏)',o:[[0,'一般部 水平断面'],[1,'縦目地 拡大図(水平断面)'],[2,'四周処理 頭部・脚部(鉛直断面)'],[3,'きしみ音対策 頭部(鉛直断面)']]},ygq:{l:'きしみ音対策の方法(吉野石膏)',o:YGQ.map((n,i)=>[i,n])},ygj:{l:'Sウォールワンの目地処理',o:YGJ.map((n,i)=>[i,n])},ygm:{l:'耐火の両面壁 目透かしの材料',o:YGM.map((n,i)=>[i,n])},ygi:{l:'耐火の両面壁 中空部の断熱材',o:[[0,'なし'],[1,'あり']]},
@@ -24418,8 +24733,9 @@ def('hebel_wall','wall','ヘーベル 縦壁HDR構法・ロッキンウォール
 def('hebel_tile','wall','ヘーベル 現場タイル張り 伸縮目地',{keys:['htv','htw'],desc:'旭化成建材 現場タイル張り用 HDR構法標準図(2010年11月、ユーザー提供)のタイル・パネル伸縮目地詳細 1/1。パネルおよびタイル伸縮目地(①出入隅部・③ベランダ手摺壁取合い:パネル伸縮目地10〜20・タイル伸縮目地12.5〜22.5・平バッカー又はボンドブレーカー)、タイル伸縮目地(⑥パネル間縦目地:タイル伸縮目地5・バックアップ材/目地棒(別途工事)+ボンドブレーカー)、水平目地(②階ごと:パネル伸縮目地10・タイル伸縮目地15)、①コーナー部(タイルベーススマートコーナー/タイルベースパネル、平断面)、④布基礎取合い部(パネル伸縮目地9・タイル伸縮目地15〜25、縦断面)。変成シリコーン系又はニューポリサルファイド系シーリング材、張付けモルタルは目地をまたがない'});
 def('hebel_hrc','wall','ヘーベル HRC構法 断面',{keys:['hcv','hlt','hcj'],desc:'旭化成建材 ヘーベル・クラディングシステム HRC構法 設計施工標準図(2024年2月、ユーザー提供)。一般部 縦断面(パネルを上下の躯体に取り付ける。上部は梁の埋込アンカー@600以下に溶接した定規アングル L-65×65×6以上・目地20に シーリング材・バックアップ材・耐火目地材、下部は外部の床から50〜100程度の立上りに一次金物@600以下・モルタル・定規アングル L-50×50×6以上・Rスペーサー、端部のアンカー鋼棒・Oナット・イナズマプレート)、コーナー部 平断面(スマートコーナーパネル仕様:L形のパネルで出隅を回す/平パネル仕様:小口を室内側の面に突き付ける、入隅・出隅・パネル間の目地10〜20、本実、耐火目地材)、開口部廻り(一般パネル:開口補強材 アングル・モルタル充填・額縁、縦枠50・上枠60・下枠90・サッシ見込み70/抱きパネル DKパネル:小口の欠込みにサッシを納める、縦枠 平断面・上枠 下枠 縦断面、水切り、シーリング材15×10)、躯体取合部 平断面(パネルの端部を RC躯体 柱・壁の面に目地20で突き付け、シーリング材・バックアップ材・耐火目地材)、開口補強材配置例 腰窓タイプ 縦断面(タテ材を下の躯体から上の梁まで通し、ヨコ材を開口の下端に渡して腰壁のパネルの上端を留める)。パネル厚100・125・150'});
 def('clion_yoko','wall','クリオン 横壁アンカー構法 断面',{keys:['cly','clt','clc','clj'],desc:'クリオン(ALCパネル)の外壁 横壁アンカー構法の標準納まり図(ユーザー提供)。一般部 横断面(柱部:柱の心で縦目地10〜20、柱の外面に @900以下で溶接した下地鋼材の両側に定規アングル L-50×50×6以上、パネルはリブイナズマ t=3.2 とセットボルトで留める、クリアランス80〜100)、一般部 縦断面(自重受けプレート t=6(Jプレート)+スライドライナーの横目地10〜20・一般の横目地は本実でシーリング材+ボンドブレーカー)、間柱部 横断面(H形鋼の間柱)。自重受けはパネル3〜5枚ごと、GL からパネル下端まで300以上。柱・下地鋼材・金物の形は模式'});
-def('clion_cdr','wall','クリオン CDR構法(現場タイル張り) 断面',{keys:['clr','clt'],desc:'クリオン(ALCパネル)の外壁 CDR構法(縦壁ロッキング構法)現場タイル張りの標準納まり図(ユーザー提供)。一般部 縦断面(梁天端30の位置に横目地10、上のパネルは受けプレート t=6・下のパネルはサンダープレート t=3.2+平プレート t=3.2 を目地から80でセットボルト留め、定規アングル L-65×65×6以上、梁とのクリアランス35以上、床材との間隔100以上)、一般部 横断面(パネル幅605・パネル目地ごとにタイル伸縮目地10・二重シーリング・目地プレート)、基礎部 縦断面(GL から300以上、基礎天端との目地15〜25、アングルピース+埋込アンカー@600)。金物の形とタイルの割付けは模式'});
-def('clion_lite','wall','クリオンライト ヨコ張り タテ胴縁 断面',{keys:['cll'],desc:'クリオンライト(ALC薄形パネル t=50)のヨコ張り・タテ胴縁の参考納まり図(ユーザー提供)。パネルを横使いにし、縦胴縁(C形鋼の例)にタッピンねじで留め、ねじ頭はクリオンパテ。ねじの位置は長辺から75以上・短辺から30以上。基礎部 縦断面(基礎天端との目地10・ピースアングル)、梁部 縦断面(横目地10・床クリオンパネル・曲げ金物・充填モルタル・充填材)、軒先部 縦断面(板金加工・パネル上端のシーリング材)、出隅部 横断面(クリオンライトコーナー100・角型鋼管)、入隅部 横断面(小口の突付け目地10)。下地の断面・取付け方法・ピッチは一例'});
+def('clion_cdr','wall','クリオン CDR構法(現場タイル張り) 断面',{keys:['clr','clt','dsw'],desc:'クリオン(ALCパネル)の外壁 CDR構法(縦壁ロッキング構法)現場タイル張りの標準納まり図(ユーザー提供)。一般部 縦断面(梁天端30の位置に横目地10、上のパネルは受けプレート t=6・下のパネルはサンダープレート t=3.2+平プレート t=3.2 を目地から80でセットボルト留め、定規アングル L-65×65×6以上、梁とのクリアランス35以上、床材との間隔100以上)、一般部 横断面(パネル幅605・パネル目地ごとにタイル伸縮目地10・二重シーリング・目地プレート)、基礎部 縦断面(GL から300以上、基礎天端との目地15〜25、アングルピース+埋込アンカー@600)、開口部 縦断面・横断面(開口補強鋼材 ヨコ材・タテ材+イナズマプレート、ALC用サッシ、二重シーリング、サッシ廻りシーリング 15×10)、下がり壁部 縦断面(垂れ壁支持鋼材・アングルピース・受けアングル L-75×75×6 等・見切材)、パラペット部 縦断面(独立タイプ:パラペット補強鋼材+定規アングル/持出しタイプ:梁の定規アングル、防水層・笠木)。金物の形とタイルの割付けは模式'});
+def('lambda_roof','roof','ラムダブラインドパネル 防水立上り保護 断面',{keys:['lmv','lmc'],desc:'神島化学 ラムダ Roof Series(ユーザー提供のカタログ)の屋上防水立上りの保護。押出成形セメント板 ラムダブラインドパネル 15t を防水層から50以上離して立て、下部は防水押えコンクリートに H型レール+レールブラケット(又は C型レール+スペーサー)をヒットリベット 5d×35L で留める。LA-3工法(上部はハンガーレールを PCブラケットで吊り、アルミ笠木で覆う)、LA-5工法(アゴ下にガードケースPE+バッカー・シーリング)、LA-6工法(アルミ水切D-70)。緩衝材30以上。役物の形は模式'});
+def('clion_lite','wall','クリオンライト ヨコ張り タテ胴縁 断面',{keys:['cll','dsw'],desc:'クリオンライト(ALC薄形パネル t=50)のヨコ張り・タテ胴縁の参考納まり図(ユーザー提供)。パネルを横使いにし、縦胴縁(C形鋼の例)にタッピンねじで留め、ねじ頭はクリオンパテ。ねじの位置は長辺から75以上・短辺から30以上。基礎部 縦断面(基礎天端との目地10・ピースアングル)、梁部 縦断面(横目地10・床クリオンパネル・曲げ金物・充填モルタル・充填材)、軒先部 縦断面(板金加工・パネル上端のシーリング材)、出隅部 横断面(クリオンライトコーナー100・角型鋼管)、入隅部 横断面(小口の突付け目地10)、開口部 縦断面・横断面(ALC用サッシ・開口の胴縁・方立材・額縁、サッシ廻りシーリング 15×10)。下地の断面・取付け方法・ピッチは一例'});
 def('clion_or','floor','クリオン OR構法 屋根・床 断面',{keys:['clo','cot','cou'],desc:'クリオン(ALCパネル)の屋根・床 OR構法の標準納まり図(ユーザー提供)。パネルの継手(目地20)の上面に ORプレート t=6 φ120 を埋め込み、フックボルト φ12 で梁に留める。小梁部、大梁部(かさ上げ鋼材 [-100×50×20×3.2以上)、長辺端部・短辺端部(外壁との間にモルタル)、軒部(はね出し L≦3D かつ L/4)。パネル厚 屋根80〜150・床100〜150。梁・金物の形は模式'});
 def('hebel_yoko','wall','ヘーベル 横壁HDR構法 断面',{keys:['hyv','hlt','hyc','hyj'],desc:'旭化成建材 ヘーベル(ALCパネル)の外壁 横壁HDR構法(30mmクリアランス・80mmクリアランス)の設計施工標準図(2023年4月、ユーザー提供)。一般部 平断面(柱部:角形鋼管柱の心で縦目地10〜20、ピースアングル@900以下・定規アングル L-50×50×6以上・イナズマプレート・アンカー鋼棒・Oナット・自重受け金具、クリアランス30以上)、一般部 縦断面(横目地 本実・自重受け金具の位置の横目地10〜20・シーリング材・バックアップ材・耐火目地材)、間柱部 平断面(H形鋼の間柱)、基礎部 縦断面(GL から基礎天端まで300以上・基礎天端との目地10〜20・最下段のパネルを自重受け金具で受ける)、パラペット部 縦断面(パラペット支持鋼材・定規アングル・パラペット内壁用下地鋼材・ヘーベルライト・層間ふさぎ材・笠木)、出入隅部 平断面(出隅、80mmクリアランス:一方の壁のパネルを出隅まで延ばし他方を目地10〜20で突き付け、柱の心の下地取付け用金物@900以下に定規アングル)。80mmクリアランスは下地取付け用鋼材@900以下と背中合わせの定規アングル。自重受け金具は100厚5枚・125厚4枚・150厚3枚ごと、スライドスペーサー'});
 def('ygs_wall','wall','吉野石膏 耐火遮音システム 水平断面',{keys:['ygk','ygo','ygi','ygv','ygq','ygj','ygm'],desc:'きしみ音対策 頭部の鉛直断面(タイガーランナースペーサー・テーパーエッジのボード・タイガーグラスパット)。四周処理 頭部・脚部の鉛直断面(タイガーロックフェルト・Uタイト・ジプタイト、TLD-50以上の高遮音仕様/通常の耐火遮音仕様)。縦目地 拡大図(Sウォールワンのパテ処理・目地表シーリング・目地裏シーリング、Sウォール90 の目透かし ロックフェルト、目透かし仕様の塩ビ製ハット型ジョイナー・目地フェルト・タイガーUタイト)。吉野石膏の耐火遮音システム(2026年11月版カタログ、ユーザー提供)の乾式間仕切壁の水平断面。遮音:A-2000・WI/敷目板タイプ/WI-60/WII、スーパーウォールA・WII/A-T、S12・WI/S12-T、ハイパーウォールZ・WI/Z-T、タイガードリーミィ65・75・80。耐火:Sウォールワン、Sウォール・90、S12、ハイパーウォールZ、スーパーウォールA、B15、GR-1、A60。面材(タイガースーパーハード・タイガーボード タイプZ 等)・スタッドの千鳥/共通配置・吸音材・壁厚・耐火構造認定 FP060NP・遮音構造認定 SOI・TLD を図と注に。オプション アクリア・-S(生活音対策 サウンドカット)・目透かし。タイガーボード 耐火壁 遮音壁 戸境壁 界壁 メーカー。'});
@@ -24795,13 +25111,14 @@ function parsePrompt(raw){
     if(/^(?:正面図?|立面図?|姿図|平面図?|断面図?|1\/20|[12一二]\s*段|\d\s*連|(?:(?:W|幅)\s*=?\s*\d[\d,]{2,4}\s*)+)$/i.test(sg)&&/脱衣箱|脱衣棚|6-32/.test(t))return;   /* 脱衣箱の正面・断面・平面(6-32) */
     if(/^(?:平面図?|断面図?|1\/10|1\/5|B\s*[-－ー]\s*B(?:断面)?|A\s*[-－ー]\s*A(?:断面)?|(?:(?:W|L|幅|長さ)\s*=?\s*\d[\d,]{2,4}\s*)+)$/i.test(sg)&&/くつふき|靴ふき|靴拭き|8-21/.test(t))return;   /* くつふきマットの平面・B-B断面(8-21) */
     if(/^(?:平面図?|断面図?|1\/20|無筋(?:コンクリート)?(?:打ち)?|(?:(?:W|H|幅|深さ)\s*=?\s*\d[\d,]{2,4}\s*)+)$/i.test(sg)&&/トラフ|配管ピット|1-21/.test(t))return;   /* トラフの平面・断面 1/20(1-21) */
-    if(/^(?:(?:(?:t|厚さ?|パネル厚)\s*=?\s*\d{2,3}|軒部|小梁部|大梁部|長辺端部|短辺端部|はね出し|一般部|間柱部|柱部|基礎部?|縦断面|横断面|タイル張り|屋根|床|軒先部?|梁部?|出隅部?|入隅部?|ライト|ヨコ[張貼]り?|横[張貼]り?|タテ胴縁|縦胴縁|薄形パネル?)\s*)+$/i.test(sg)&&/クリオン/.test(t))return;   /* クリオンの図の名前・パネル厚 */
+    if(/^(?:(?:(?:t|厚さ?|パネル厚)\s*=?\s*\d{2,3}|軒部|小梁部|大梁部|長辺端部|短辺端部|はね出し|一般部|間柱部|柱部|基礎部?|縦断面|横断面|タイル張り|屋根|床|軒先部?|梁部?|出隅部?|入隅部?|ライト|ヨコ[張貼]り?|横[張貼]り?|タテ胴縁|縦胴縁|薄形パネル?|開口部?|(?:ALC用)?サッシ|上枠|下枠|縦枠|方立材?|窓)\s*)+$/i.test(sg)&&/クリオン/.test(t))return;   /* クリオンの図の名前・パネル厚 */
     if(knownRe().test(sg))return;
     unk.push(sg);
   });
   /* 部位の判定 */
   let cat;
-  if(/クリオン/.test(t))cat=/クリオン\s*ライト|薄形パネル|[タ縦]テ?胴縁|(?:ヨコ|横)[張貼]り?|クリオンパテ/.test(t)?'clionlite':/OR\s*構法|ORプレート|フックボルト|屋根|床パネル|小梁部|大梁部|長辺端部|短辺端部|軒部|はね出し/i.test(t)&&!/CDR|横壁|アンカー構法/i.test(t)?'clionor':/横壁|アンカー構法|リブイナズマ|間柱|柱部/.test(t)&&!/CDR/i.test(t)?'clionyoko':/CDR|ロッキング|タイル|基礎|縦壁|サンダープレート/i.test(t)?'clioncdr':'clionyoko';
+  if(/ラムダ|ブラインドパネル|LA-?\s*[356]\s*工法/i.test(t))cat='lambdaroof';
+  else if(/クリオン/.test(t))cat=/クリオン\s*ライト|薄形パネル|[タ縦]テ?胴縁|(?:ヨコ|横)[張貼]り?|クリオンパテ/.test(t)?'clionlite':/OR\s*構法|ORプレート|フックボルト|屋根|床パネル|小梁部|大梁部|長辺端部|短辺端部|軒部|はね出し/i.test(t)&&!/CDR|横壁|アンカー構法/i.test(t)?'clionor':/横壁|アンカー構法|リブイナズマ|間柱|柱部/.test(t)&&!/CDR/i.test(t)?'clionyoko':/CDR|ロッキング|タイル|基礎|縦壁|サンダープレート|開口|サッシ|窓|下がり壁|垂れ壁|パラペット|笠木|見切材/i.test(t)?'clioncdr':'clionyoko';
   else if(/敷設筋/.test(t)&&!/外壁|間仕切|縦壁|横壁/.test(t.replace(/外壁際/g,'')))cat='alcfloor';
   else if(/ロッキン(?:グ)?ウォール/.test(t)&&/タイル/.test(t)&&/一般部|梁|スラブ下|ベランダ内壁|内壁|基礎|パラペット|開口|窓|PUB|タテ材|ヨコ材|裏当て材|ピースプレート|平断面|縦目地|目地受けプレート|FB-?\s*65|コーナー|SCP|SCL|SCB|出隅/i.test(t))cat='hebel';
   else if(/HRC\s*構法|(?:ヘーベル|ALC).{0,12}HRC|クラディング/i.test(t))cat='hebelc';
@@ -26410,12 +26727,21 @@ function parsePrompt(raw){
     else if(g.v===7) items.push(['目地','20(パネルの端部を RC躯体の面に突き付け)'],['充填','外部側 シーリング材・バックアップ材、奥 耐火目地材']);
     else if(g.v>=3) items.push(['パネル',g.v<5?'一般パネル(開口補強材 アングル・モルタル充填)':'抱きパネル(DKパネル)'],['シーリング','建具廻りの基本 15×10'+(g.v===4||g.v===6?'(水切りの上部・水切りの先端の裏)':'')],...(g.v<5?[['寸法',g.v===3?'縦枠 50・サッシ見込み 70':'上枠 60・下枠 90']]:[]));
     else items.push(['目地','10〜20(図は'+g.J+')'],['出隅',g.v===1?'スマートコーナーパネル(L形)':'平パネルの小口を突き付け']);
+  }else if(cat==='lambdaroof'){
+    variant='lambda_roof';
+    P.lmv=/LA-?\s*6|水切|D-?70/i.test(t)?2:/LA-?\s*5|ガードケース|アゴ/i.test(t)?1:0;
+    P.lmc=/C\s*型?\s*レール|スペーサー/i.test(t)?1:0;
+    title='ラムダブラインドパネル '+LMV[P.lmv]+(P.lmc?' 下部C型レール':'');
+    items.push(['部位','ラムダ 屋上防水立上りの保護(神島化学 Roof Series、ユーザー提供)'],['工法',LMV[P.lmv]],['パネル','ラムダブラインドパネル 15t(押出成形セメント板、働き幅303)'],['離れ','防水層から50以上・緩衝材30以上'],['下部',P.lmc?'C型レール+スペーサー+ヒットリベット 5d×35L':'H型レール+レールブラケット+ヒットリベット 5d×35L']);
+    items.push(['上部',P.lmv===0?'ハンガーレール・PCブラケット(フィッシャーS8)・アルミ笠木(別途)':P.lmv===1?'ガードケースPE+バッカー・シーリング(アゴ下100以上)':'アルミ水切D-70(防水層の端部から80以上)']);
   }else if(cat==='clionlite'){
     variant='clion_lite';
-    P.cll=/軒先|軒部|屋根/.test(t)?2:/出隅|コーナー/.test(t)?3:/入隅/.test(t)?4:/梁|床/.test(t)?1:0;
+    P.cll=/開口|サッシ|窓|方立/.test(t)?(/横断面|縦枠|平断面|方立/.test(t)?6:5):/軒先|軒部|屋根/.test(t)?2:/出隅|コーナー/.test(t)?3:/入隅/.test(t)?4:/梁|床/.test(t)?1:0;
+    if(/シーリング.{0,4}幅?\s*20|幅\s*20/.test(t)) P.dsw=20;
     title='クリオンライト ヨコ張り '+CLLV[P.cll];
     items.push(['部位','クリオンライト(ALC薄形パネル t=50)ヨコ張り・タテ胴縁 参考納まり図(ユーザー提供)'],['図',CLLV[P.cll]],['留付け','タッピンねじ+クリオンパテ(長辺から75以上・短辺から30以上)'],['目地','10・シーリング材+バックアップ材'],['胴縁','C形鋼の例(下地の表記は一例)']);
     if(P.cll===3) items.push(['出隅','クリオンライトコーナー(100)・角型鋼管']);
+    if(P.cll>=5) items.push(['開口','ALC用サッシ(模式)・開口の胴縁/方立材 □-100×50(例)・額縁'],['サッシ廻りシーリング',(P.dsw===20?20:15)+'×10'+(P.dsw===20?'(例外)':'(建具廻りの基本)')]);
   }else if(cat==='clionyoko'){
     variant='clion_yoko';
     const t3=t.replace(/(\d),(?=\d{3})/g,'$1');
@@ -26428,13 +26754,18 @@ function parsePrompt(raw){
   }else if(cat==='clioncdr'){
     variant='clion_cdr';
     const t3=t.replace(/(\d),(?=\d{3})/g,'$1');
-    P.clr=/基礎|GL/.test(t)?2:/横断面|平断面|目地プレート|605|タイル伸縮目地/.test(t3)?1:0;
+    P.clr=/下がり壁|垂れ壁|見切材/.test(t)?5:/パラペット|笠木/.test(t)?(/持出し|持ち出し|はね出し|跳ね出し/.test(t)?7:6):/開口|サッシ|窓|開口補強/.test(t)?(/横断面|縦枠|平断面|タテ材/.test(t)?4:3):/基礎|GL/.test(t)?2:/横断面|平断面|目地プレート|605|タイル伸縮目地/.test(t3)?1:0;
+    if(/シーリング.{0,4}幅?\s*20|幅\s*20/.test(t)) P.dsw=20;
     const tm=t3.match(/(?:t|厚さ?|パネル厚)\s*=?\s*(100|120|150)(?!\d)|(?<!\d)(100|120|150)\s*(?:mm)?\s*厚/i); P.clt=tm?+(tm[1]||tm[2]):100;
     title='クリオン CDR構法 現場タイル張り '+CLCV[P.clr]+(P.clt!==100?' t'+P.clt:'');
     items.push(['部位','クリオン CDR構法 現場タイル張り 標準納まり図(ユーザー提供)'],['図',CLCV[P.clr]],['パネル厚',''+P.clt],['定規アングル','L-65×65×6以上']);
     if(P.clr===0) items.push(['取付け','上:受けプレート t=6/下:サンダープレート t=3.2+平プレート t=3.2(目地から80)'],['クリアランス','35以上(ダイヤフラムを考慮)']);
     else if(P.clr===1) items.push(['パネル幅','605(タイル張り)'],['タイル伸縮目地','10(パネル目地ごと、二重シーリング)']);
-    else items.push(['基礎','GL から300以上・目地15〜25'],['取付け','アングルピース+埋込アンカー@600・イナズマプレート t=3.2']);
+    else if(P.clr===2) items.push(['基礎','GL から300以上・目地15〜25'],['取付け','アングルピース+埋込アンカー@600・イナズマプレート t=3.2']);
+    else if(P.clr===5) items.push(['下端','垂れ壁支持鋼材(梁の下フランジにアングルピース)・受けアングル L-75×75×6 等・イナズマプレート t=3.2'],['見切り','見切材(例)・シーリング材+バックアップ材'],['梁部','一般部と同じ(梁天端30・目地10)']);
+    else if(P.clr===6) items.push(['頂部','パラペット補強鋼材(□-100×100 の例)・定規アングル L-65×65×6以上・イナズマプレート t=3.2'],['梁部','一般部と同じ(梁天端30・目地10)'],['防水','防水層・笠木(例)']);
+    else if(P.clr===7) items.push(['取付け','梁の上フランジの定規アングル L-65×65×6以上・イナズマプレート t=3.2'],['クリアランス','35以上(ダイヤフラムを考慮)'],['防水','防水層・笠木(例)']);
+    else items.push(['開口','開口補強鋼材(ヨコ材・タテ材、L-65×65×6 の例)・イナズマプレート t=3.2・ALC用サッシ(模式)・額縁'],['サッシ廻りシーリング',(P.dsw===20?20:15)+'×10'+(P.dsw===20?'(例外)':'(建具廻りの基本、パネル面)')+'・タイル面と二重']);
   }else if(cat==='clionor'){
     variant='clion_or';
     P.clo=/軒|はね出し/.test(t)?4:/短辺/.test(t)?3:/長辺/.test(t)?2:/大梁|かさ上げ/.test(t)?1:0;
@@ -27296,7 +27627,7 @@ function condParams(c,v){
 
 /* ───────── シート構成 ───────── */
 /* 生成ロジックの版。作図ルールを変えたら上げる(古い版の詳細を検出して再生成を促す) */
-const GENVER=311;
+const GENVER=315;
 const staleDetails=()=>st.details.filter(r=>r.variant&&r.variant!=='legend'&&r.ver!==GENVER);
 function regenStale(){
   const list=staleDetails();if(!list.length)return;
@@ -28135,8 +28466,9 @@ const GLOSSARY=[
  ['クリオン(ALCパネル、ユーザー提供の標準納まり図)',[
   ['クリオン/横壁アンカー構法/リブイナズマ','クリオンの外壁 横壁アンカー構法。パネルを横使いにし、柱・間柱に @900以下で溶接した下地鋼材の両側の定規アングル L-50×50×6以上に、リブイナズマ t=3.2 とセットボルトで留める。クリアランス80〜100、縦目地10〜20'],
   ['Jプレート/スライドライナー/自重受けプレート','横壁アンカー構法の自重受け。自重受けプレート t=6(Jプレート)をスライドライナーとともに横目地(10〜20)に差し込み、パネル3〜5枚ごとに受ける'],
-  ['CDR構法/サンダープレート/平プレート/受けプレート/目地プレート','クリオンの外壁 CDR構法(縦壁ロッキング構法)。上のパネルは受けプレート t=6、下のパネルはサンダープレート t=3.2+平プレート t=3.2 を目地から80 の位置でセットボルト留めし、定規アングル L-65×65×6以上に溶接する。現場タイル張りはパネル幅605、パネル目地ごとにタイル伸縮目地10 の二重シーリング'],
-  ['クリオンライト/クリオンパテ/タッピンねじ/クリオンライトコーナー/ピースアングル/タテ胴縁','クリオンライト(ALC薄形パネル t=50)のヨコ張り。縦胴縁にタッピンねじで留め、ねじ頭をクリオンパテで補修する(長辺から75以上・短辺から30以上)。胴縁はピースアングルで柱・梁・基礎に取り付ける。出隅はクリオンライトコーナー(100)'],
+  ['CDR構法/サンダープレート/平プレート/受けプレート/目地プレート/開口補強鋼材/垂れ壁支持鋼材/パラペット補強鋼材/独立タイプ/持出しタイプ','クリオンの外壁 CDR構法(縦壁ロッキング構法)。上のパネルは受けプレート t=6、下のパネルはサンダープレート t=3.2+平プレート t=3.2 を目地から80 の位置でセットボルト留めし、定規アングル L-65×65×6以上に溶接する。現場タイル張りはパネル幅605、パネル目地ごとにタイル伸縮目地10 の二重シーリング。開口部は開口補強鋼材(ヨコ材・タテ材)にイナズマプレートとセットボルトで留め、サッシとの間はタイル面とパネル面の二重シーリング(パネル面は建具廻りの基本 15×10)。下がり壁は梁の下フランジにアングルピースで取り付けた垂れ壁支持鋼材の受けアングルでパネルの下端を受ける。パラペットは独立タイプ(パラペット補強鋼材の定規アングルに留める)と持出しタイプ(パネルを梁部で切らずに延ばす)'],
+  ['ラムダ/ラムダブラインドパネル/LA-3工法/LA-5工法/LA-6工法/ハンガーレール/H型レール/C型レール/レールブラケット/PCブラケット/ガードケースPE/アルミ水切D-70/ヒットリベット','神島化学のラムダ(押出成形セメント板)Roof Series。ラムダブラインドパネル 15t を屋上の防水立上りの前に50以上離して立て、防水層を保護する。下部は防水押えコンクリートに H型レール+レールブラケット(又は C型レール+スペーサー)をヒットリベットで留め、上部は LA-3(ハンガーレール+PCブラケット、アルミ笠木)・LA-5(アゴ下のガードケースPE)・LA-6(アルミ水切D-70)で納める'],
+  ['クリオンライト/クリオンパテ/タッピンねじ/クリオンライトコーナー/ピースアングル/タテ胴縁','クリオンライト(ALC薄形パネル t=50)のヨコ張り。縦胴縁にタッピンねじで留め、ねじ頭をクリオンパテで補修する(長辺から75以上・短辺から30以上)。胴縁はピースアングルで柱・梁・基礎に取り付ける。出隅はクリオンライトコーナー(100)。開口部は開口の胴縁・方立材にパネルを留め、ALC用サッシとの間にシーリング材(建具廻りの基本 15×10)'],
   ['OR構法/ORプレート/フックボルト','クリオンの屋根・床 OR構法。パネルの継手(目地20)の上面に ORプレート t=6 φ120 を埋め込み、フックボルト φ12 で梁(大梁部・端部はかさ上げ鋼材 [-100×50×20×3.2以上)に留める。軒部のはね出しは L≦3D かつ L/4']]],
  ['床(1-01・1-02)',[
   ['床コンクリート直均し仕上げ','スラブ上面を金ごて等で平滑に仕上げ、モルタルを塗らずに仕上材を張る下地。「直均し」で指定'],
@@ -28895,7 +29227,7 @@ const GLOSSARY=[
   ['再生クラッシャラン/切込砂利/切込砕石','地業に用いる砕石・砂利類'],['土間床版/土間コンクリート','構造スラブとしての床版/地盤に直接打つ非構造の床コンクリート'],
   ['外周地盤','建物外周の地盤面。外壁内側の断熱材は外周地盤から400程度下まで'],['断熱防水','防水層の下に断熱材を敷く屋根工法。スラブ下の打込み断熱は不要']]]
 ];
-const PROMPT_EX=['LGS間仕切壁 撤去','壁紙 撤去 下地を残す','壁タイル 撤去 下地を残す','階段 手すり子 断面 上り口','階段 手すり子 断面 最上階部分','7-12-1 断面 上り口 H1=1,100','階段 手すり子 最上階部分 L=1,200 内側なし','車椅子使用者用便房 立面','車椅子使用者用便房 立面 洗面 鏡','車椅子使用者用便房 側面','車椅子使用者用便房 可動手すり 立面','車椅子使用者用便房 配置例','車椅子使用者用便房 大型ベッド 配置例','車椅子使用者用便房 オストメイト 配置例','車椅子使用者用便房 オストメイト 大型ベッド 配置例','階段 ビニル製手すり 手すり子付き','7-12-5 ビニル製手すり','押入れ 平面','押入れ 平面 4枚戸','ウッドデッキ アルミ根太','ウッドデッキ 鋼製束 H=300','タラップ 立面','タラップ 歩み板付き 立面','タラップ 安全ガード付 立面','タラップ 平面','くつ洗い流し 平面','くつ洗い流し 共栓付き 平面','脱衣箱 正面 2段 W=1,200','脱衣箱 断面 2段','脱衣箱 断面 1段','脱衣箱 平面 W=1,600','くつふきマット 平面 W=1,500 L=900','くつふきマット 排水付き 平面','くつふきマット 排水付き B-B断面','くつふきマット 泥だまり 平面','トラフ 平面 W=600','トラフ 断面 W=300 H=300','トラフ 無筋コンクリート打ち 断面 グレーチング','地下二重壁 点検口 立面','遮音壁 頭部 吹出口 補強わく','遮音壁 吹出口 高さ200','遮音壁 頭部 断熱補修材','クリオン 横壁アンカー構法 一般部 横断面','クリオン 横壁アンカー構法 縦断面','クリオン 横壁アンカー構法 間柱部 t=120','クリオン CDR構法 タイル張り 一般部 縦断面','クリオン CDR構法 横断面','クリオン CDR構法 基礎部','クリオン OR構法 屋根 小梁部','クリオン OR構法 大梁部','クリオン OR構法 屋根 長辺端部','クリオン OR構法 短辺端部','クリオン OR構法 屋根 軒部 はね出し','クリオン 床 OR構法 小梁部 t=120','クリオンライト 基礎部','クリオンライト 梁部','クリオンライト 軒先部','クリオンライト 出隅部','クリオンライト 入隅部','ヘーベル 横壁HDR 出入隅部','横壁HDR 出隅 t125 目地20','ヘーベル HRC構法 開口補強材 腰窓','HRC構法 腰窓タイプ t=125','ヘーベル HRC構法 躯体取合部','HRC構法 躯体取合い t=150','ヘーベル HRC構法 開口部廻り 縦枠 一般パネル','HRC構法 開口部廻り 上枠 下枠 一般パネル','ヘーベル HRC構法 DKパネル 縦枠','HRC構法 抱きパネル 上枠・下枠 t=125','ヘーベル HRC構法 一般部 縦断面','HRC構法 コーナー部 スマートコーナーパネル 目地20','ヘーベル HRC構法 コーナー部 平パネル t=125','ヘーベル 床 敷設筋構法 長辺端部 フックボルト','ヘーベル 屋根 敷設筋構法 外周はね出し部','ヘーベル 床 敷設筋構法 大梁部 かさ上げ鋼材','ヘーベル 屋根 敷設筋構法 短辺端部 スラブプレート','ALC 床パネル 短辺端部 t=125','ロッキンウォール 現場タイル張り コーナー部 一般パネル仕様','ロッキンウォール 現場タイル張り ベランダ手摺壁取合い部','ロッキンウォール 現場タイル張り コーナー部 SCP','ロッキンウォール 現場タイル張り コーナープレート SCL','ロッキンウォール 現場タイル張り 開口部 平断面','ロッキンウォール 現場タイル張り 一般部 平断面','総合案内板 正面','案内板 案内図なし 正面','案内板 案内図あり 正面','車椅子使用者用簡易型便房 立面','簡易型便房 紙巻器を水平手すり下に配置する場合','簡易型便房 可動手すり 立面','ロッキンウォール 現場タイル張り 開口部','ヘーベル ロッキンウォール タイル張り 開口部 スラブ下納り','ロッキンウォール タイル 開口 タテ材の取付け 裏当て材','ロッキンウォール 現場タイル張り 布基礎','ヘーベル ロッキンウォール タイル張り パラペット','ロッキンウォール タイル 基礎 ベースクリップ','ロッキンウォール 現場タイル張り 一般部','ヘーベル ロッキンウォール タイル張り スラブ下納り','ロッキンウォール タイル ベランダ内壁','ヘーベル ロッキンウォール 布基礎','ヘーベル ロッキンウォール 2階以上の立上り 屋上','ロッキンウォール 立上り バルコニー t125','ヘーベル 現場タイル張り スマートコーナー','ヘーベル 現場タイル張り コーナー部 タイルベースパネル','ヘーベル 現場タイル張り 布基礎取合い','ヘーベル 現場タイル張り 伸縮目地 出入隅','ヘーベル タイル伸縮目地 パネル間 目地棒','ヘーベル 現場タイル張り 水平目地','ヘーベル 横壁HDR 基礎部','ヘーベル 横壁HDR パラペット 80mmクリアランス','ヘーベル 横壁HDR 一般部 平断面','ヘーベル 横壁HDR 縦断面 80mmクリアランス','ヘーベル 横壁HDR 間柱部 t125','ヘーベル 縦壁HDR 下がり壁','ヘーベル 縦壁HDR パラペット 6D超 はね出し900','ヘーベル 縦壁HDR 開口部 Oナット','ヘーベル 縦壁HDR 開口部 PUB金具 t125','ヘーベル 縦壁HDR 開口部 平断面','ヘーベル 縦壁HDR 一般部','ヘーベル 縦壁HDR パラペット t150','ヘーベル 縦壁HDR 布基礎 埋込みアンカー','ヘーベル 縦壁HDR 中低層用 布基礎 ベースクリップ','ヘーベル 縦壁HDR 平断面 縦目地','ヘーベル 縦壁HDR 軒先部 t125','吉野石膏 A-2000・WI 水平断面','A-2000・WI きしみ音対策','S12・WI きしみ音対策 グラスパット','A-2000・WI 四周処理 頭部 脚部','S12 耐火 四周処理','A-2000・WI 敷目板タイプ 四周処理','Sウォールワン 縦目地 目地表シーリング','Sウォール・90 目透かし 縦目地','S12 耐火 目透かし 目地フェルト','A-2000・WI 目透かし ジョイナー 拡大図','A-2000・WI 敷目板タイプ アクリア','S12・WI 目透かし','ハイパーウォールZ・WI 生活音対策','タイガードリーミィ・75','Sウォールワン 耐火','スーパーウォールA 耐火 断熱材あり','A60 耐火 片面','天吊型サイン 大型 A部詳細','庁舎名サイン 立面 6文字 W=500 H=500 A=50','誘導サイン 独立支柱型 B-B断面','誘導サイン 壁付型 立面','誘導サイン 壁付型 立面 W=600 H=900','8-41-3 誘導サイン 壁付型 A部断面','シャッター ガイドレール 撤去工法','外壁用シャッター 撤去工法 ガイドレール','重量シャッター 改修 5.11.5 はつり','鋼製軽量建具 撤去工法 縦枠','鋼製軽量建具 撤去工法 くつずり','ステンレス製建具 撤去工法 上枠','ステンレス製建具 撤去工法 下枠','鋼製建具 撤去工法 縦枠','鋼製建具 撤去工法 上枠','スチールドア 撤去工法 くつずり','案内用図記号 平付け型 正面 側面','ピクトグラム 平付け型 断面','案内用図記号 持出し型 断面','ピクト 持出し型 正面 側面 250角','総合案内板 A部 B部詳細','案内板 案内図なし C部詳細','案内板 D部詳細 平断面','案内板 案内図なし 取付け詳細','天吊型サイン 大型 B部詳細','天吊りサイン 小型 側面 H=600','天吊型サイン 大型 正面 W=1,800 L=700','天吊りサイン 小型 正面 W=450 H=600','屋上点検口 平面','換気塔 平面 W=600 L=800','5-21-2 平面','管類取出し口 平面','5-22-1 平面 W=600 L=800','誘導サイン 独立支柱型 立面','8-41-2 独立支柱型 サイン A部断面','外部用 簡易気密型 鋼製建具 縦枠 RC打放し','簡易気密型 外部 鋼製建具 上枠 打放し 旗丁番','4-44-3 簡易気密型 外部 縦枠 内付け 打放し','湯沸室 器具配置 展開','湯沸室 器具配置 平面 流し台1500','給湯室 展開図 天井高2400 流し台2100','湯沸室 フード 1/10','湯沸室 フード 断面 こんろ','フード 横引きダクト 断面','湯沸室 吊戸棚 断面 天井高2400','縦どいの形式 外どい 最上部 ルーフドレン','外どい 横走りドレン 呼びどい パラペット','内どい 最上部 エルボ 防露','外どい 中間部 フロアドレン 塩ビ VP100','内どい 中間部 ソケット 125A','外どい 下部 GL エルボ 雨水桝','内どい 下部 下階等のある場合 掃除口','内どい 下部 下階等のない場合 床上掃除口','5-31-8 内どい エルボ 80A','路床 路盤 切土','路床 盛土 凍上抑制層 路盤厚300','路床 路盤 盛土 置換え','路床安定処理 路盤 粒度調整砕石 T=250','路床 フィルター層100 透水性舗装 路盤100','路盤の施工 再生クラッシャラン 路盤厚400 コンクリート舗装','標仕22.3 路盤 水硬性粒度調整鉄鋼スラグ','カーテンウォール メタル 縦断面','カーテンウォール メタル 縦断面 鉄骨 構造ガスケット','カーテンウォール 方立 平断面','PCカーテンウォール 縦断面','PCカーテンウォール 縦断面 鉄骨 目地幅25','PCカーテンウォール 縦目地 平断面','オーバーヘッドドア 断面','オーバーヘッドドア ローヘッド形 断面 電動式','オーバーヘッドドア ハイリフト形 リフト1500 断面','オーバーヘッドドア バーチカル形 断面 H2400','オーバーヘッドドア 立面 W3600 H3000 チェーン式','オーバーヘッドドア ガイドレール 平断面 鉄骨下地','オーバーヘッドドア ガイドレール 平断面 木下地 アルミ','透水性アスファルト舗装 改修 歩道','歩道 透水性舗装 改修 継目','塗床 改修 機械的除去 弾性ウレタン','塗床 改修 目荒し エポキシ 薄膜流しのべ 油面','改修 塗床 ビニル床シート撤去後 薄膜型','塗床 改修 モルタル下地共 除去 樹脂モルタル工法 防滑','既存フローリング 塗替え 研磨','フローリング 現場塗装 複合 A種','フローリング 再塗装 ドラムサンダー ポリッシャー t=12','LGS壁 ダクト開口補強','LGS壁 ダクト開口補強 600×400 拡大','間仕切 ダクト貫通 補強 W800 開口高さ300 FL+2800','ダクト開口補強 改修 軸組','改修 LGS壁 軸組 開口部補強','天井 つりボルト あと施工アンカー 既存スラブ','天井 つりボルト 既存インサート','天井 ダクト下 アングル つりボルト','ダクト下 アングル受け ダクト幅1600 ふところ1200','つりボルト 後施工アンカー スラブ厚180','外断熱改修 一般部 断面','外断熱改修 湿式 既存仕上材撤去','外断熱改修 通気層25 断熱材t=75','外断熱改修 頂部 笠木','外断熱改修 パラペット 笠木 湿式','断熱材後張り工法 壁 断面','断熱材後張り工法 ボード直張り t=30','断熱材後張り せっこうボード パネル','塗替え 木部 SOP 屋外','塗替え コンクリート面 EP-G 天井','塗装改修 鉄部 SOP A種 RA種','塗替え 木部 UC 2液形','塗替え 木部 クリヤラッカー A種','塗替え 木部 WP','塗替え 亜鉛めっき鋼面 EP-G B種','ファンコイルユニットカバー 立面','ファンコイルユニットカバー 平面 C-C','FCUカバー 平面 上部 割付け2400 吹出口の長さ2000','FCUカバー 断面 1/20 奥行700','ファンコイルユニットカバー A部詳細','鉄骨ブレース 接合部 梁下','鉄骨ブレース 接合部 床上 金属系アンカー','鉄骨ブレース 柱際 平断面 接合部の幅250','鉄骨ブレース 立面 K形 スパン6000 高さ2800','鉄骨ブレース 立面 X形','枠付き鉄骨ブレース 立面 V形 H-300','柱補強 溶接金網巻き 平断面','柱補強 溶接閉鎖フープ巻き 縦断面','柱補強 鋼板巻き 平断面 隙間30 鋼板9','柱補強 鋼板巻き 縦断面','柱補強 帯板巻き付け 立面','連続繊維補強 柱 平断面 2層 R20','炭素繊維シート 柱 縦断面','耐震スリット 完全スリット 外壁 平断面','耐震スリット 部分スリット 残し厚30','耐震スリット 内壁 遮音材 幅25','耐震スリット 立面 スリットの位置','構造スリット 新設 壁厚180 充填材なし','耐震壁 増設 縦断面 流込み工法','増設壁 圧入工法 縦断面','増設壁 柱取合い 平断面','耐震壁 増設 金属系アンカー はしご筋','増設壁 t=250 接着系アンカー スパイラル筋','砂利敷き A種 断面','砂利敷き B種 建築物の周囲','芝張り 目地張り 断面','芝張り 目地張り 平面','芝張り べた張り 法面','植栽基盤 A種 高木 断面','植栽基盤 C種 低木','植栽基盤 芝 有効土層30cm','自動ドア開閉装置 片引き 検出領域 平面','自動ドア開閉装置 引分け DSLD-1 立面','自動ドア開閉装置 タッチスイッチ 立面','自動ドア開閉装置 SSLD-2 保護領域 平面','自動ドア開閉装置 車椅子使用者用便房 操作スイッチ 立面','畳敷き A種 へり部 断面','畳敷き B種 かまち部 手縫い','畳敷き C種 PS-C25 へり部','畳敷き D種 姿図 針足','衝撃緩和型畳 へり部 断面','屋上緑化システム 断面 土壌層300','屋上緑化システム 軽量骨材 透水排水管 人工軽量土','屋上緑化システム 耐根層 保護コンクリート下','屋上緑化軽量システム 露出防水','屋上緑化 端部 見切り材 排水孔','鋼製建具 枠 つなぎ補強板 姿図','鋼製建具 屋内 枠 アンカー配置 W1800 H2100','鋼製建具 枠 隅の組立 留め','鋼製軽量建具 枠 隅の組立 くつずりなし','鋼製フラッシュ戸 横断面','鋼製フラッシュ戸 屋内 縦断面','鋼製建具 戸 骨組 姿図 W1200 H2400','鋼製軽量建具 フラッシュ戸 横断面 ペーパーコア','鋼製軽量建具 戸 縦断面 力骨にかぶせ溶接 グラスウール','力骨 冂形 下がまち','可動間仕切 縦断面','可動間仕切 縦断面 スラブに固定','可動間仕切 平断面 スタッド方式','可動間仕切 平断面 パネル方式 T100','移動間仕切 縦断面 CH3000','移動間仕切 縦断面 躯体にあと施工アンカー','移動間仕切 平断面','樹脂製建具 形材 断面','樹脂製建具 取付け 鉄骨下地 縦枠','樹脂製建具 取付け 木下地 縦枠','樹脂製建具 取付け 木下地 下枠 E種','樹脂サッシ アンカー 配置 立面 W1690 H1370','アルミサッシ 取付け 鉄骨下地 縦枠','アルミサッシ 取付け 木下地 縦枠','アルミサッシ 取付け 木下地 下枠','アルミサッシ 撤去工法 縦枠 平面','アルミサッシ 撤去工法 下枠 断面','既存サッシ撤去 新規サッシ取付け 下枠','アルミサッシ 取付け 縦枠','アルミサッシ 取付け 下枠','サッシアンカー 配置 立面 W1800 H1500','ステンレス製建具 縦枠','ステンレス製建具 上枠 角出し曲げ','ステンレス製建具 下枠','ステンレス 曲げ加工 角出し曲げ','鏡 取付け 断面 RC壁','鏡 取付け 断面 LGS','鏡 立面 W600 H900','黒板 断面','黒板 立面 W3600','ホワイトボード 断面 軽量鉄骨壁','横形ブラインド 断面','横形ブラインド 立面 W2400','縦形ブラインド 断面','ロールスクリーン 立面 W1500','シャッター 立面 避難用扉','防火シャッター 断面 電動','防火シャッター 平面 W4000','軽量シャッター 断面 手動','管理用シャッター 立面 W5500 H3500 露出','額縁 小穴入れ 平断面 木造壁','額縁 小穴入れ 平断面 コンクリート壁','ぜん板 下枠 小穴入れ 断面 木造壁','ぜん板 下枠 小穴入れ 断面 コンクリート壁 出30','額縁 隅 大留め相欠き 姿図','額縁 継手 隠し目違い継ぎ','ぜん板 継手 柱心','木製枠 取付け 木造壁','木製枠 取付け 軽量鉄骨壁','木製枠 取付け コンクリート壁','木製枠 取付け コンクリート壁 つけひばた','縦枠 上枠 仕口 えり輪入れ','縦枠 上枠 仕口 見付け大留め','縦枠 下枠 仕口 木造壁 角柄','水掛り 下枠 傾斜ほぞ','下枠 断面 戸当りじゃくり','下枠 断面 上端平たん','敷居 断面 引違い 戸溝じゃくり','下枠 水返し 水垂れ勾配','敷居 かもい 吊束 立面','間仕切軸組 立面','間仕切軸組 立面 窓','柱 仕口 土台 頭つなぎ','隅柱 仕口 扇ほぞ','柱 土台踏外し','柱 コンクリート 取合い 頭つなぎ','土台 継手','土台 継手 ひき割り','土台 隅 取合い','頭つなぎ T形 取合い','土台 十形 取合い ひき割り','まぐさ 仕口 傾ぎ大入れ','転ばし大引 床組 断面','転ばし大引 ひき割り 床組','束立て 床組 床高600','根太 仕口 渡りあご','根太 仕口 大入れ','床板張り 二重張り 断面','畳下床板 パーティクルボード','縁甲板張り 断面','ふすま Ⅰ型 姿図','ふすま Ⅱ型 横断面','ふすま 縦断面','ふすま 仕口 えり輪入れ','ふすま Ⅱ型 仕口 火打','紙張り障子 姿図','障子 横断面','障子 縦断面 下桟60','障子 仕口 ほぞ','断熱材打込み コーン跡 補修','断熱材打込み 開口部 モルタル詰め 現場発泡','現場発泡 壁 確認ピン','吹付け硬質ウレタン スラブ下 梁 確認ピン','確認ピン 配置 W3600 H2700','木製 かまち戸 横断面 鏡板','かまち戸 ガラス 横断面','かまち戸 縦断面 上部ガラス 下部鏡板','かまち戸 姿図 W800 H2000','かまち戸 仕口 下かまち ほぞ','木製 フラッシュ戸 横断面','フラッシュ戸 縦断面 中骨式','フラッシュ戸 ペーパーコア 縦断面','フラッシュ戸 骨組 姿図 W900 H2100','フラッシュ戸 単板積層材 ペーパーコア 骨組','木造 壁胴縁 縦断面','木造 壁胴縁 平断面 かい木','木造 天井下地 吊木 懐500','木造 天井下地 野縁方向 つりボルト','木造 壁胴縁 ラスボード せっこうプラスター','石 笠木 湿式 断面','石 笠木 縦断面 目地','石 面台 屋内','石 隔て板 平断面','石 隔て板 縦断面 かすがい H1200','まぐさ タイル L形 引金物','窓台 タイル 水切板','窓台 タイル 水切板なし','ひさし先端 タイル 改良圧着','床 石張り 敷モルタル 目地','床 石張り 壁際 取合い 石厚40','階段 石張り 踏み石 け上げ石 R170 T280','床タイル 張付けモルタル 目地','床タイル 敷モルタル 張付け面積小','ユニットタイル 床 保護コンクリート','粘土瓦葺 軒先 J形','桟瓦 軒先 働き長さ245 軒瓦の出60','粘土瓦 7寸丸伏せ棟','F形 冠瓦伏せ棟 勾配5/10','のし積み棟 のし瓦7段','長尺金属板葺 立て平葺 軒先','立平 棟 棟包み','横葺 軒先 勾配3/10','瓦棒葺 けらば','金属板葺 壁取合い 雨押え','長尺金属板 谷 谷板','横葺 けらば包み','折板葺 重ね形 タイトフレーム 断面','折板 けらば包み 山高150','ガラスブロック積み 縦断面 外部 190角 目地10','ガラスブロック 平断面 縦枠 伸縮調整目地 幅15','ガラスブロック 立面 割付け W=7,200 H=2,400','屋内 ガラスブロック 間仕切 145×145×95 縦断面','ガラス溝 単板ガラス t=6 シーリング','複層ガラス 5+A12+5 ガラス溝','グレイジングチャンネル 単板 t=5','樹脂製建具 ガラス溝 押縁 複層ガラス','間知石積み 谷積み 断面 H=1,500','コンクリート間知ブロック 布積み 正面','間知石 勾配1:0.4 透水層なし 断面','塗装改修 鉄部 SOP 塗替え RB種','塗替え RA種 コンクリート面 改修前 改修後','塗装改修 亜鉛めっき鋼面 鋼製建具 RB種 断面','塗替え せっこうボード面 EP RC種','耐候性塗料 DP 塗替え 鉄骨 RA種','コンクリートブロック 帳壁 厚さ150 縦断面','ブロック塀 高さ1,600 平面','補強コンクリートブロック造 耐力壁 D13 縦断面','柱脚 アンカーボルト 柱底均しモルタル A種','建方用アンカーボルト B種 鉄筋 柱底均しモルタル B種 M20','柱脚 ベースプレート 300角 平滑 平面','耐火被覆 吹付けロックウール 梁 H-400×200','耐火板張り 柱 □-300','ロックウール吹付け スラブ下 厚さ25','こまい壁塗り 両面 水ごね土物','こまい壁 柱際 平断面 大津みがき','こまい壁 片面 砂壁仕上げ','ドロマイトプラスター塗り 壁','しっくい塗り せっこうボード下地 なで切り仕上げ','しっくい 木ずり下地 天井','しっくい こまい土壁 外壁','スパンドレル 天井 断面','金属成形板張り 長さ方向 断面 伸縮調整継手','スパンドレル 継手部 拡大 高さ15','軒天井 スパンドレル 屋外 働き幅200','階段滑り止め 接着工法 断面','階段滑り止め 埋込み工法 モルタル仕上げ','ノンスリップ 埋込み 平面 階段の幅1,800','床目地棒 断面 厚さ6','床目地棒 平面 長さ3,000','20.2.7 階段滑り止め','ALC 床パネル 敷設筋構法 断面','ALC 床パネル 長辺 目地 断面','ALC 屋根パネル ボルト留め','ALC 床パネル 敷き並べ 平面','8.4.5 ALC 屋根パネル t=125','樹木の支柱 二脚鳥居形','八ッ掛け形 H=4,000','生垣 支柱','9-01-3 十字鳥居形','門 引き戸 W=1,200 立面','9-35 引き戸断面','門 引き戸 W=1,500 A部詳細','門 片開き戸 立面','門 片開き戸 戸当り部','9-33 まる落とし受け座','門 両開き戸 W=2,400 平面','門 引き戸 立面','門 引き戸 基礎断面','門 引き戸 かんぬき','門 両開き戸 立面','門柱 断面','まる落とし受け座','浸透桝','浸透トレンチ','浸透側溝','車止め','駐車場 標準平面','歩道 アスファルト舗装','透水性アスファルト舗装','コンクリート平板舗装','舗石舗装','構内舗装 アスファルト舗装','コンクリート舗装 大型車','コンクリート舗装 収縮目地','インターロッキングブロック舗装 車道','トラップマンホール','トラップマンホール 2室','トラップマンホール 開口補強配筋','トラップマンホール H=3000','雨水マンホール','雨水マンホール 900 1200','雨水マンホール 1200 H=2500','ガソリントラップ桝','ガソリントラップ桝 2槽','ガソリントラップ桝 3槽 H=500','雨水桝','雨水桝 内径400 A+B+D','雨水桝 内径500 A+B+C+D','集水桝 有孔ふた 内径400','集水桝 現場打ち 350','集水桝 現場打ち 450 H=500','集水桝 現場打ち 600 H=1,000','集水桝 プレキャスト 450','U形側溝 300A','U形側溝 プレキャスト 450','上ぶた式U形側溝 300A','上ぶた式U形側溝 500B','U形側溝 現場打ち 内法200','U形側溝 現場打ち 内法300','U形側溝 現場打ち 内法450 深さ660','自由勾配側溝 B=400 H=1,000','L形側溝桝','V形側溝桝','街きょ桝','街きょ桝 H=800','L形側溝 幅350','L形側溝 幅450','V形側溝','街きょ','街きょ W=600','縁石 舗装面 幅100','縁石 舗装面 幅150','縁石 整地面 幅120','縁石 整地面 幅150','縁石 敷地境界線 幅120','縁石 敷地境界線 幅150 タイプ2','雑割石 縁石','植樹桝用ブロック','擁壁 断面','擁壁 正面 平面','擁壁 目地 伸縮目地 収縮目地','ALC 外壁 縦壁ロッキング 断面','ALC 外壁 横壁アンカー 断面','ALC 外壁 縦壁ロッキング 出隅 平面','ALC 外壁 横壁アンカー 立面 割付','押出成形セメント板 縦張り 断面','押出成形セメント板 横張り 平面','ECP 間仕切 縦張り 溝形鋼 断面','8.5.3 押出成形セメント板 横張り 立面','既存天井 仕上材 撤去','既存天井 下地ごと 撤去','既存開口 ふさぐ 照明 移設','既存天井 開口 新設 照明 300','既存天井 点検口 450','既存天井 間仕切壁 撤去 65形','既存天井 天井内の壁 撤去','仕上塗材 改修 サンダー工法','複層塗材 改修 高圧水洗工法 断面','外装薄塗材E 塗替え 塗膜はく離剤工法 ローラー','可とう形改修塗材 ローラー 水洗い工法','マスチック塗材 改修','外壁用塗膜防水材 改修 ローラー','下地挙動緩衝材 ひび割れ','床シート 撤去','塗床 除去 コンクリート下地','フローリング 撤去 モルタル下地','床組 撤去 全面','間仕切壁 開口 撤去','間仕切壁 撤去 大規模 壁厚180','アルミ笠木 改修','アルミ笠木 改修 300形 モルタル塗り','アルミ笠木 ジョイント部','アルミ笠木 コーナー部 平面','笠木 シール形式 板材折曲げ 幅400','たてどい 受金物 100A','たてどい 受金物 埋込み 125A','たてどい 防露巻き 浴室','たてどい 受金物 配置 屋内 階高3600','たてどい 配置 表面処理鋼板 全長6000','タイル部分張替え','タイル部分張替え 接着剤','タイル張替え 改良圧着','タイル張替え 接着剤','タイル張替え 伸縮調整目地','タイル 目地ひび割れ 改修','伸縮調整目地 新設','伸縮調整目地 新設 タイル切断','モルタル塗替え','モルタル塗替え 木ごて むら直し 高圧水洗','外壁 ひび割れ 樹脂注入','外壁 ひび割れ 手動式 樹脂注入 タイル','Uカット シーリング','Uカット ポリマーセメントモルタル モルタル撤去','ひび割れ シール工法','外壁 欠損部 ポリマーセメントモルタル','アンカーピンニング 部分エポキシ','アンカーピンニング 全面エポキシ タイル','注入口付アンカーピン 全面スラリー','アンカーピン 配置 2000×1000','アンカーピン 配置 全面 指定部分','タイル固定工法','防水改修 P0AS','防水改修 P2AI','防水改修 M4S 機械的固定','防水改修 P0AS ルーフドレン回り','シーリング再充填 建具枠 15×10','拡幅シーリング再充填 20×10','シーリング ブリッジ工法','遮音壁 脚部','遮音壁 頭部 天井高が異なる','遮音壁 頭部 断熱材あり ランナ受金物','遮音壁 壁取合い','遮音壁 T形壁取合い','EP塗装 ボード面','EP A種 コンクリート面 見上げ','EP-G モルタル面','SOP 鉄鋼面','SOP 木部 屋外','EP-G 亜鉛めっき鋼面 鋼製建具','DP 鉄骨','DP コンクリート面 A種','NAD 押出成形セメント板面','クリヤラッカー A種 木部','ウレタン樹脂ワニス 木部 2液形','ピグメントステイン','木材保護塗料 A種','錆止め塗装 鉄骨','マスチック塗材 ALC','せっこうプラスター塗り コンクリート','せっこうプラスター塗り せっこうボード','複層塗材E 吹付け','複層塗材E ローラー ALC','防水形複層塗材E 吹付け 下地モルタル','外装薄塗材E ローラー','内装薄塗材E こて塗り ボード','外装厚塗材C 吹付け','吹付用軽量塗材 見上げ','シート防水 立上り 端部','シート防水 機械的固定 端部 S-M2','シート防水 屋内保護密着 端部','シート防水 ルーフドレン回り 増張り','シート防水 配管回り 増張り','シート防水 S-C1 排水器具回り 増張り','シート防水 S-C1 配管回り 増張り','シート防水 ALC 目地 絶縁用テープ','塗膜防水 打継ぎ 補強布','塗膜防水 出隅 Y-1','塗膜防水 入隅 Y-2','塗膜防水 ルーフドレン回り 補強布','塗膜防水 配管回り 補強布','防水 増張り 入隅','防水 増張り 入隅 乾式保護材','増張り 出隅','増張り 立上りの入隅 平面','増張り 立上りの出隅 平面','増張り 打継ぎ箇所','増張り 打継ぎ 砂付あなあき','増張り PCa接合部','増張り PCa接合部 B-1','増張り ルーフドレン回り','増張り ルーフドレン 部分粘着','増張り 配管回り','ボード 留付け間隔 壁','ボード 留付け間隔 天井','直張り 接着材の間隔','モルタル塗り 内壁','モルタル塗り 外壁 むら直し','モルタル塗り メタルラス 外壁','モルタル塗り 外壁 タイル下地','タイル接着剤張り下地 下地調整塗材','モルタル塗り 床 張物下地','防水下地 モルタル塗り','直均し 粗面','セルフレベリング材塗り','壁紙張り せっこうボード面','壁紙張り コンクリート面 A種','壁紙 素地ごしらえ モルタル面','壁紙張り けい酸カルシウム板 A種','ジョイントテープ テーパエッジ','ベベルエッジ 継目処理 t15','継目処理 切断面 ジョイントコンパウンド','ジョイントテープ 入隅','ジョイントコンパウンド 出隅','フローリング 根太張り工法 壁際','フローリング 直張り工法 複合 B種','フローリング 接着工法 コンクリート下地','フローリング 隠し釘 根太張り','合成樹脂塗床 弾性ウレタン 平滑','エポキシ塗床 薄膜流しのべ 防滑','エポキシ 樹脂モルタル工法 塗床 モルタル下地','ビニル床シート 熱溶接 継目','ビニル床シート 熱溶接 U字 t2.5','カーペット グリッパー工法 壁際','タフテッドカーペット グリッパー 直均し','タイルカーペット フリーアクセスフロア 割付け','ケイ酸質系塗布防水 C-SUI','ケイ酸質系塗布防水 C-SUP 打継ぎ部','保護コンクリート 伸縮目地 断面','伸縮目地の割付け 屋上 12,000×9,000','シート防水 S-F1','防水層の構成 S-M2 塩ビシート 機械的固定','合成高分子系ルーフィングシート防水 断熱 機械的固定 塩ビ','シート防水 S-C1 屋内保護密着','塗膜防水 X-1 通気緩衝シート','ウレタンゴム系塗膜防水 密着工法','塗膜防水 Y-2 保護モルタル','改質アスファルトシート防水 AS-T1','改質アスファルトシート防水 AS-J1 常温粘着','改質アスファルトシート防水 断熱 トーチ工法 断熱材50','防水層の構成 AS-T4 あなあきシート','防水層の構成 A-1','防水層の構成 AI-2 断熱材50','防水層の構成 B-1 砂付あなあきルーフィング','防水層の構成 D-2','防水層の構成 E-1 浴槽','シーリング目地 打継ぎ目地 ボンドブレーカー','シーリング目地 建具枠とコンクリート','シーリング目地 ALC 仕上げあり','シーリング目地 押出成形セメント板 バックアップ材 角形','シーリング目地 PCa 20×10','シーリング目地 石 乾式','シーリング目地 ガラス回り','天井下地 軸組 ふところ1800','天井下地 軸組 段違い300 ふところ2000','天井下地 軸組 下地張りあり 長さ7200 ふところ1200','LGS壁 軸組 開口部補強','軸組 開口部上枠と天井面が離れている 開口高さ2100','軸組 天井高が異なる スラブ下4200 65形','庁舎名サイン 箱文字 取付け詳細','切文字 サイン 取付け','誘導サイン 壁付型 断面','室名札 平付け型','室名札 持出し型','室名札 縦差し式 W=200','室名札 正方形 断面','室名札 正方形 正面','鋼製ユニット煙突 屋上取合い','煙突 頂部 天板','煙突 頂部 天板なし 防鳥網','和室 床取合い LGS壁 畳寄せ','和室 幅木 LGS壁 ポリスチレンフォーム','和室 床板張り 幅木 ポリスチレンフォーム','和室 T形取合い LGS間仕切','和室 木造壁 真壁 断面','和室 木造壁 幅木','和室 木造壁 T形取合い 平面','和室 T形取合い RC壁 見切30×40','和室 木造壁 ポリスチレンフォーム床下地材','和室 真壁 幅木 ポリスチレンフォーム t50','和室 板畳 板幅120','和室 板畳 板幅450 根太30×40','和室 板畳 板幅600 根太30×60','和室 板畳 板幅120 ポリスチレンフォーム','和室 板畳 板幅450 ポリスチレンフォーム床下地材 t50','一般便房 L型手すり 立面','便所 I型手すり 平面','車椅子使用者用便房','車椅子使用者用便房 大型ベッド','車椅子使用者用便房 オストメイト 手動扉','多機能トイレ オストメイト 大型ベッド','オストメイト用設備を有する便房','オストメイト 便房 着替え台','乳幼児連れに配慮した便房 おむつ交換台','乳幼児連れ 便房 乳幼児用椅子','車椅子使用者用簡易型便房 縦入り','簡易型便房 横入り 引き戸','簡易型便房 横入り 幅1800 奥行1500','洗面器 衛生器具配置 平面','洗面器 ライニング 立面 鏡','洗面カウンター 立面','洗面カウンター 洗面器 断面','小便器 衛生器具配置 平面','小便器 床置型 壁掛型 立面','小便器 壁掛型 3台 平面','洗面器 3台 心々800 立面','便所 一般便房 縦入り 内開き','一般便房 外開き ロータンク','トイレブース 横入り 乳幼児用椅子','便所 和風便器 便房','一般便房 W1100 奥行1600 開口650','窓 姿図 引違い らんま FIX','アルミサッシ 姿図 FIX 片引き 3連窓','窓 姿図 すべり出し W600 H900','樹脂製建具 姿図 内倒し','窓 姿図 C-17 らんま 内倒し','窓 形状寸法 上げ下げ','ふすま 姿図 4枚引違い らんま','鋼製建具 姿図 片開き','建具 姿図 親子開き ガラリ','鋼製軽量建具 姿図 両開き ガラス','建具 形状寸法 B-8','木製建具 姿図 片開き W800 H2100','階段 手すり子付き 2段手すり','階段 手すり子 側端部立上り 内側なし H1200','階段 壁付き手すり ビニル製 RC壁','階段 壁付き手すり ビニル LGS壁 2段','湯沸室 流し上部水切り','流し上部水切り 棚を設ける場合','脱衣室 脱衣箱','タラップ ステンレス製','タラップ 歩み板 足金物','タラップ 安全ガード付','木製受付カウンター','受付カウンター W2=450 高さ1100','コーナーカウンター LGS壁','木製受付カウンター 立面 L=1500','コーナーカウンター 立図','コーナーカウンター 平面 長さ1,200','手すり腰壁 天端 木製','手すり腰壁 金属製 天端','階段 手すり腰壁 断面 段鼻 木製','階段 平面 手すり子 1/50','階段 断面 手すり腰壁 階高3,500 踏面280','階段 断面 手すり子 W1=1,600 踊場1,500','7-11 階段 平面 手すり腰壁','手すり腰壁 最上階部分 金属製','階段 腰壁 天端 コンクリート打放し','ファンコイルユニットカバー','FCUカバー 吹出口W150 フリーアクセスフロア150','くつ洗い流し','くつ洗い流し 共栓付き','縦どい 掃除口 下階等のある場合','床上掃除口 下階等のない場合','5-32-2 掃除口 125A 防露なし','ルーフドレン 横型 断熱防水','横型ドレン コンクリート押え','和室 押入れ 敷居','押入れ 中段','押入れ 鴨居 天袋','押入れ 天袋 天井取合い','押入れ 鴨居 天袋のない場合','厨房 グリストラップ','グリストラップ L2=600 深さ500 アスファルト防水','石張り 外壁乾式 スライド方式 横断面','石張り 外壁乾式 ロッキング方式 横断面','コンクリート打放し 打継ぎ目地','打放し ひび割れ誘発目地 平面','打放し 化粧目地 断面','化粧目地 縦目地 平面','外壁 モルタル塗の目地','吸音材 ガラスクロス張り','二重窓 改修 樹脂製建具 断面','二重窓 改修 既存額縁見込で納まる 平面','4-55-1 ふかし枠 平面','便所 引き戸 手動 平面','便所 引き戸 自動扉 平面','便所 引き戸 手動 内面姿図','便所 引き戸 自動扉 外面姿図','車椅子使用者用便房 引き戸 断面','引き戸 自動扉 上部 断面','浴室 水せん回り','水栓回り 洗い場 W2=250','トラフ しま鋼板','トラフ ふた 仕上材 アルミ枠','トラフ グレーチング ステンレス枠','便所 汚垂石 花こう岩','汚垂石 大型タイル','浴室 コンクリート浴槽','コンクリート浴槽 二重防水','床 排水溝 グレーチング','厨房 排水溝 幅300 深さ120 アスファルト防水','内装タイル 接着剤張り モルタル下地','内装タイル 接着剤張り ボード下地 LGS','内装タイル 直張り 断熱材 現場発泡','浴室 壁タイル 密着張り','内装タイル 改良圧着張り','屋上点検口','屋上 マンホール 断熱なし 水上500','換気塔 屋上 がらり','換気塔 断熱なし がらり高さ300 シーリング幅20','外壁取付け用ガラリ 断面','地下二重壁 点検口','ガラリ 縦枠 平面','換気ガラリ チャンバー 断熱なし H400','ジョイナー工法 化粧けい酸カルシウム板 断面','ジョイナー工法 出隅','ジョイナー工法 入隅 平面','ジョイナー工法 一般ジョイント','管類取出し口 屋上 設備配管','屋上基礎 クーリングタワー 頭部張出し','屋上基礎 アルミ水切 打増し','太陽光発電基礎 露出防水','テレビアンテナ基礎 保護防水 断熱','樹脂製建具 窓 下枠','樹脂製建具 窓 上枠','樹脂製サッシ 縦枠 平面','内部用 簡易気密型 鋼製建具 縦枠 直張り','内部用 簡易気密型 鋼製建具 上枠 直張り 旗丁番','内部用 簡易気密型 鋼製建具 下枠','内部用 気密型 鋼製軽量建具 オートドアボトム','内部用 簡易気密型 鋼製軽量建具 縦枠 LGS壁','ルーフドレン 塩ビ管 保護防水','中継ドレン 上部縦どい 塩ビ管','塔屋 建具取合い 乾式保護材 RCあご','塔屋 出入口 コンクリート押え 断熱','カーテン受け板 持出し','カーテン受け板 欠込み','外部用 鋼製建具 両開き 召合せ','塔屋取合い 保護防水 断熱 コンクリート押え 水切','塔屋取合い 保護防水 乾式保護材 RCあご','屋上パラペット 露出防水 改質アスファルト 断熱 アルミ笠木','塔屋取合い 露出防水 断熱 RCあご','塔屋取合い 露出防水 シート防水 アルミ水切','外部用 鋼製建具 下枠 内付け','外部用 鋼製建具 下枠 簡易気密 枠見込み119','石張り壁 外壁乾式 スライド方式','石張り壁 外壁湿式 横筋流し 石厚50','石張り壁 外壁湿式','石張り壁 内壁空積 横筋流し','屋上パラペット 保護防水 断熱 RCあご 塗膜防水','屋上パラペット 保護防水 乾式保護材 笠木下まで','地下二重壁 断面','地下二重壁 平面 柱際','屋上パラペット 保護防水 断熱 コンクリート押え','屋上パラペット 保護防水 乾式保護材','外部用 鋼製建具 縦枠 内部直張り 内付け','外部用 鋼製建具 上枠 内部直張り 旗丁番','外部用 鋼製建具 縦枠 内付け','外部用 鋼製建具 上枠 枠見込み120','外部用 鋼製建具 縦枠 内部直張り','外壁タイル 密着張り 打継ぎ目地','ひび割れ誘発目地 改良圧着張り 平面','カーテンボックス 木製 埋込み','木製建具 縦枠 RC壁 つけひばた','化粧合板壁 RC 木レンガ','腰壁 化粧合板 H900','竪羽目板張り 腰壁','カーテン受け板 木製','外部用 鋼製建具 下枠','窓 額縁 アルミ 断熱','鋼製建具 縦枠 ALCパネル','木製建具 縦枠 ALCパネル','木製建具 縦枠 RC壁 直張り','木製建具 上枠 直張り 両面枠','防火戸 90度開き','コーナーガード 目透し','浴室 天井 水下 水切りとい','屋上 手すり 1100','二重窓 下枠 断熱','便所 ライニング のみ込み200','階段 壁付き手すり LGS壁 2段','防火シャッター ガイドレール','シャッター ガイドレール 立面 底板','和室 鴨居 LGS壁','和室 出入口 敷居 床高180','和室 出入口 敷居 ポリスチレンフォーム床下地材','和室 壁回り 見切縁 RC壁','和室 見切縁 LGS壁 PB12.5 2枚','和室 畳寄せ ポリスチレンフォーム床下地材','和室 幅木 ポリスチレンフォーム t30','和室 敷居 ポリスチレンフォーム t50','ルーフドレン 露出防水 断熱','くつふきマット 泥だまり','くつふきマット 排水付き','8-21-2 くつふきマット 床排水金具','外部用 鋼製建具 上枠 RC壁','土間床版 断熱材打込み t50','屋根スラブ 断熱材打込み 寒地','照明器具開口 600 天井懐450','屋内防水 アスファルト防水','ALC間仕切 t100','カーテンボックス 横形ブラインド','木製建具 縦枠 LGS壁','くつずり 便所','窓回り 断熱 アルミぜん板','屋上パラペット コンクリート笠木 立上り400','防煙垂れ壁 H500','上がりがまち H180','鋼製建具 縦枠 LGS壁 PB12.5 2枚','鋼製軽量建具 上枠 RC壁 直張り','天井の下がり壁 H400 突付け目地','RC壁 直張り工法 PB12.5 目透し','壁床の取り合い 床 直均し ビニル床シート ビニル巾木','和室 床 畳 木製巾木 壁PB12.5','壁床の取り合い、床 RC下地石貼り、巾木 石貼り、壁t12.5ボード2枚貼り','二重床フローリング、木製巾木H60、壁ボード12.5 1枚 クロス','OAフロア タイルカーペット ソフト巾木 遮音壁','RC壁にタイル床 タイル巾木H100','壁 下貼りPB12.5 上貼り強化PB15 スタッド65形','壁と天井の取り合い 廻り縁 天井懐500','天井点検口 450角'];
+const PROMPT_EX=['LGS間仕切壁 撤去','壁紙 撤去 下地を残す','壁タイル 撤去 下地を残す','階段 手すり子 断面 上り口','階段 手すり子 断面 最上階部分','7-12-1 断面 上り口 H1=1,100','階段 手すり子 最上階部分 L=1,200 内側なし','車椅子使用者用便房 立面','車椅子使用者用便房 立面 洗面 鏡','車椅子使用者用便房 側面','車椅子使用者用便房 可動手すり 立面','車椅子使用者用便房 配置例','車椅子使用者用便房 大型ベッド 配置例','車椅子使用者用便房 オストメイト 配置例','車椅子使用者用便房 オストメイト 大型ベッド 配置例','階段 ビニル製手すり 手すり子付き','7-12-5 ビニル製手すり','押入れ 平面','押入れ 平面 4枚戸','ウッドデッキ アルミ根太','ウッドデッキ 鋼製束 H=300','タラップ 立面','タラップ 歩み板付き 立面','タラップ 安全ガード付 立面','タラップ 平面','くつ洗い流し 平面','くつ洗い流し 共栓付き 平面','脱衣箱 正面 2段 W=1,200','脱衣箱 断面 2段','脱衣箱 断面 1段','脱衣箱 平面 W=1,600','くつふきマット 平面 W=1,500 L=900','くつふきマット 排水付き 平面','くつふきマット 排水付き B-B断面','くつふきマット 泥だまり 平面','トラフ 平面 W=600','トラフ 断面 W=300 H=300','トラフ 無筋コンクリート打ち 断面 グレーチング','地下二重壁 点検口 立面','遮音壁 頭部 吹出口 補強わく','遮音壁 吹出口 高さ200','遮音壁 頭部 断熱補修材','クリオン 横壁アンカー構法 一般部 横断面','クリオン 横壁アンカー構法 縦断面','クリオン 横壁アンカー構法 間柱部 t=120','クリオン CDR構法 タイル張り 一般部 縦断面','クリオン CDR構法 横断面','クリオン CDR構法 基礎部','クリオン CDR構法 開口部 縦断面','クリオン CDR構法 開口部 横断面','クリオン CDR構法 下がり壁','クリオン CDR構法 パラペット 独立タイプ','クリオン CDR構法 パラペット 持出しタイプ','ラムダ LA-3工法','ラムダ LA-5工法','ラムダ LA-6工法','ラムダ LA-3工法 C型レール','クリオン OR構法 屋根 小梁部','クリオン OR構法 大梁部','クリオン OR構法 屋根 長辺端部','クリオン OR構法 短辺端部','クリオン OR構法 屋根 軒部 はね出し','クリオン 床 OR構法 小梁部 t=120','クリオンライト 基礎部','クリオンライト 梁部','クリオンライト 軒先部','クリオンライト 出隅部','クリオンライト 入隅部','クリオンライト 開口部 縦断面','クリオンライト 開口部 横断面','ヘーベル 横壁HDR 出入隅部','横壁HDR 出隅 t125 目地20','ヘーベル HRC構法 開口補強材 腰窓','HRC構法 腰窓タイプ t=125','ヘーベル HRC構法 躯体取合部','HRC構法 躯体取合い t=150','ヘーベル HRC構法 開口部廻り 縦枠 一般パネル','HRC構法 開口部廻り 上枠 下枠 一般パネル','ヘーベル HRC構法 DKパネル 縦枠','HRC構法 抱きパネル 上枠・下枠 t=125','ヘーベル HRC構法 一般部 縦断面','HRC構法 コーナー部 スマートコーナーパネル 目地20','ヘーベル HRC構法 コーナー部 平パネル t=125','ヘーベル 床 敷設筋構法 長辺端部 フックボルト','ヘーベル 屋根 敷設筋構法 外周はね出し部','ヘーベル 床 敷設筋構法 大梁部 かさ上げ鋼材','ヘーベル 屋根 敷設筋構法 短辺端部 スラブプレート','ALC 床パネル 短辺端部 t=125','ロッキンウォール 現場タイル張り コーナー部 一般パネル仕様','ロッキンウォール 現場タイル張り ベランダ手摺壁取合い部','ロッキンウォール 現場タイル張り コーナー部 SCP','ロッキンウォール 現場タイル張り コーナープレート SCL','ロッキンウォール 現場タイル張り 開口部 平断面','ロッキンウォール 現場タイル張り 一般部 平断面','総合案内板 正面','案内板 案内図なし 正面','案内板 案内図あり 正面','車椅子使用者用簡易型便房 立面','簡易型便房 紙巻器を水平手すり下に配置する場合','簡易型便房 可動手すり 立面','ロッキンウォール 現場タイル張り 開口部','ヘーベル ロッキンウォール タイル張り 開口部 スラブ下納り','ロッキンウォール タイル 開口 タテ材の取付け 裏当て材','ロッキンウォール 現場タイル張り 布基礎','ヘーベル ロッキンウォール タイル張り パラペット','ロッキンウォール タイル 基礎 ベースクリップ','ロッキンウォール 現場タイル張り 一般部','ヘーベル ロッキンウォール タイル張り スラブ下納り','ロッキンウォール タイル ベランダ内壁','ヘーベル ロッキンウォール 布基礎','ヘーベル ロッキンウォール 2階以上の立上り 屋上','ロッキンウォール 立上り バルコニー t125','ヘーベル 現場タイル張り スマートコーナー','ヘーベル 現場タイル張り コーナー部 タイルベースパネル','ヘーベル 現場タイル張り 布基礎取合い','ヘーベル 現場タイル張り 伸縮目地 出入隅','ヘーベル タイル伸縮目地 パネル間 目地棒','ヘーベル 現場タイル張り 水平目地','ヘーベル 横壁HDR 基礎部','ヘーベル 横壁HDR パラペット 80mmクリアランス','ヘーベル 横壁HDR 一般部 平断面','ヘーベル 横壁HDR 縦断面 80mmクリアランス','ヘーベル 横壁HDR 間柱部 t125','ヘーベル 縦壁HDR 下がり壁','ヘーベル 縦壁HDR パラペット 6D超 はね出し900','ヘーベル 縦壁HDR 開口部 Oナット','ヘーベル 縦壁HDR 開口部 PUB金具 t125','ヘーベル 縦壁HDR 開口部 平断面','ヘーベル 縦壁HDR 一般部','ヘーベル 縦壁HDR パラペット t150','ヘーベル 縦壁HDR 布基礎 埋込みアンカー','ヘーベル 縦壁HDR 中低層用 布基礎 ベースクリップ','ヘーベル 縦壁HDR 平断面 縦目地','ヘーベル 縦壁HDR 軒先部 t125','吉野石膏 A-2000・WI 水平断面','A-2000・WI きしみ音対策','S12・WI きしみ音対策 グラスパット','A-2000・WI 四周処理 頭部 脚部','S12 耐火 四周処理','A-2000・WI 敷目板タイプ 四周処理','Sウォールワン 縦目地 目地表シーリング','Sウォール・90 目透かし 縦目地','S12 耐火 目透かし 目地フェルト','A-2000・WI 目透かし ジョイナー 拡大図','A-2000・WI 敷目板タイプ アクリア','S12・WI 目透かし','ハイパーウォールZ・WI 生活音対策','タイガードリーミィ・75','Sウォールワン 耐火','スーパーウォールA 耐火 断熱材あり','A60 耐火 片面','天吊型サイン 大型 A部詳細','庁舎名サイン 立面 6文字 W=500 H=500 A=50','誘導サイン 独立支柱型 B-B断面','誘導サイン 壁付型 立面','誘導サイン 壁付型 立面 W=600 H=900','8-41-3 誘導サイン 壁付型 A部断面','シャッター ガイドレール 撤去工法','外壁用シャッター 撤去工法 ガイドレール','重量シャッター 改修 5.11.5 はつり','鋼製軽量建具 撤去工法 縦枠','鋼製軽量建具 撤去工法 くつずり','ステンレス製建具 撤去工法 上枠','ステンレス製建具 撤去工法 下枠','鋼製建具 撤去工法 縦枠','鋼製建具 撤去工法 上枠','スチールドア 撤去工法 くつずり','案内用図記号 平付け型 正面 側面','ピクトグラム 平付け型 断面','案内用図記号 持出し型 断面','ピクト 持出し型 正面 側面 250角','総合案内板 A部 B部詳細','案内板 案内図なし C部詳細','案内板 D部詳細 平断面','案内板 案内図なし 取付け詳細','天吊型サイン 大型 B部詳細','天吊りサイン 小型 側面 H=600','天吊型サイン 大型 正面 W=1,800 L=700','天吊りサイン 小型 正面 W=450 H=600','屋上点検口 平面','換気塔 平面 W=600 L=800','5-21-2 平面','管類取出し口 平面','5-22-1 平面 W=600 L=800','誘導サイン 独立支柱型 立面','8-41-2 独立支柱型 サイン A部断面','外部用 簡易気密型 鋼製建具 縦枠 RC打放し','簡易気密型 外部 鋼製建具 上枠 打放し 旗丁番','4-44-3 簡易気密型 外部 縦枠 内付け 打放し','湯沸室 器具配置 展開','湯沸室 器具配置 平面 流し台1500','給湯室 展開図 天井高2400 流し台2100','湯沸室 フード 1/10','湯沸室 フード 断面 こんろ','フード 横引きダクト 断面','湯沸室 吊戸棚 断面 天井高2400','縦どいの形式 外どい 最上部 ルーフドレン','外どい 横走りドレン 呼びどい パラペット','内どい 最上部 エルボ 防露','外どい 中間部 フロアドレン 塩ビ VP100','内どい 中間部 ソケット 125A','外どい 下部 GL エルボ 雨水桝','内どい 下部 下階等のある場合 掃除口','内どい 下部 下階等のない場合 床上掃除口','5-31-8 内どい エルボ 80A','路床 路盤 切土','路床 盛土 凍上抑制層 路盤厚300','路床 路盤 盛土 置換え','路床安定処理 路盤 粒度調整砕石 T=250','路床 フィルター層100 透水性舗装 路盤100','路盤の施工 再生クラッシャラン 路盤厚400 コンクリート舗装','標仕22.3 路盤 水硬性粒度調整鉄鋼スラグ','カーテンウォール メタル 縦断面','カーテンウォール メタル 縦断面 鉄骨 構造ガスケット','カーテンウォール 方立 平断面','PCカーテンウォール 縦断面','PCカーテンウォール 縦断面 鉄骨 目地幅25','PCカーテンウォール 縦目地 平断面','オーバーヘッドドア 断面','オーバーヘッドドア ローヘッド形 断面 電動式','オーバーヘッドドア ハイリフト形 リフト1500 断面','オーバーヘッドドア バーチカル形 断面 H2400','オーバーヘッドドア 立面 W3600 H3000 チェーン式','オーバーヘッドドア ガイドレール 平断面 鉄骨下地','オーバーヘッドドア ガイドレール 平断面 木下地 アルミ','透水性アスファルト舗装 改修 歩道','歩道 透水性舗装 改修 継目','塗床 改修 機械的除去 弾性ウレタン','塗床 改修 目荒し エポキシ 薄膜流しのべ 油面','改修 塗床 ビニル床シート撤去後 薄膜型','塗床 改修 モルタル下地共 除去 樹脂モルタル工法 防滑','既存フローリング 塗替え 研磨','フローリング 現場塗装 複合 A種','フローリング 再塗装 ドラムサンダー ポリッシャー t=12','LGS壁 ダクト開口補強','LGS壁 ダクト開口補強 600×400 拡大','間仕切 ダクト貫通 補強 W800 開口高さ300 FL+2800','ダクト開口補強 改修 軸組','改修 LGS壁 軸組 開口部補強','天井 つりボルト あと施工アンカー 既存スラブ','天井 つりボルト 既存インサート','天井 ダクト下 アングル つりボルト','ダクト下 アングル受け ダクト幅1600 ふところ1200','つりボルト 後施工アンカー スラブ厚180','外断熱改修 一般部 断面','外断熱改修 湿式 既存仕上材撤去','外断熱改修 通気層25 断熱材t=75','外断熱改修 頂部 笠木','外断熱改修 パラペット 笠木 湿式','断熱材後張り工法 壁 断面','断熱材後張り工法 ボード直張り t=30','断熱材後張り せっこうボード パネル','塗替え 木部 SOP 屋外','塗替え コンクリート面 EP-G 天井','塗装改修 鉄部 SOP A種 RA種','塗替え 木部 UC 2液形','塗替え 木部 クリヤラッカー A種','塗替え 木部 WP','塗替え 亜鉛めっき鋼面 EP-G B種','ファンコイルユニットカバー 立面','ファンコイルユニットカバー 平面 C-C','FCUカバー 平面 上部 割付け2400 吹出口の長さ2000','FCUカバー 断面 1/20 奥行700','ファンコイルユニットカバー A部詳細','鉄骨ブレース 接合部 梁下','鉄骨ブレース 接合部 床上 金属系アンカー','鉄骨ブレース 柱際 平断面 接合部の幅250','鉄骨ブレース 立面 K形 スパン6000 高さ2800','鉄骨ブレース 立面 X形','枠付き鉄骨ブレース 立面 V形 H-300','柱補強 溶接金網巻き 平断面','柱補強 溶接閉鎖フープ巻き 縦断面','柱補強 鋼板巻き 平断面 隙間30 鋼板9','柱補強 鋼板巻き 縦断面','柱補強 帯板巻き付け 立面','連続繊維補強 柱 平断面 2層 R20','炭素繊維シート 柱 縦断面','耐震スリット 完全スリット 外壁 平断面','耐震スリット 部分スリット 残し厚30','耐震スリット 内壁 遮音材 幅25','耐震スリット 立面 スリットの位置','構造スリット 新設 壁厚180 充填材なし','耐震壁 増設 縦断面 流込み工法','増設壁 圧入工法 縦断面','増設壁 柱取合い 平断面','耐震壁 増設 金属系アンカー はしご筋','増設壁 t=250 接着系アンカー スパイラル筋','砂利敷き A種 断面','砂利敷き B種 建築物の周囲','芝張り 目地張り 断面','芝張り 目地張り 平面','芝張り べた張り 法面','植栽基盤 A種 高木 断面','植栽基盤 C種 低木','植栽基盤 芝 有効土層30cm','自動ドア開閉装置 片引き 検出領域 平面','自動ドア開閉装置 引分け DSLD-1 立面','自動ドア開閉装置 タッチスイッチ 立面','自動ドア開閉装置 SSLD-2 保護領域 平面','自動ドア開閉装置 車椅子使用者用便房 操作スイッチ 立面','畳敷き A種 へり部 断面','畳敷き B種 かまち部 手縫い','畳敷き C種 PS-C25 へり部','畳敷き D種 姿図 針足','衝撃緩和型畳 へり部 断面','屋上緑化システム 断面 土壌層300','屋上緑化システム 軽量骨材 透水排水管 人工軽量土','屋上緑化システム 耐根層 保護コンクリート下','屋上緑化軽量システム 露出防水','屋上緑化 端部 見切り材 排水孔','鋼製建具 枠 つなぎ補強板 姿図','鋼製建具 屋内 枠 アンカー配置 W1800 H2100','鋼製建具 枠 隅の組立 留め','鋼製軽量建具 枠 隅の組立 くつずりなし','鋼製フラッシュ戸 横断面','鋼製フラッシュ戸 屋内 縦断面','鋼製建具 戸 骨組 姿図 W1200 H2400','鋼製軽量建具 フラッシュ戸 横断面 ペーパーコア','鋼製軽量建具 戸 縦断面 力骨にかぶせ溶接 グラスウール','力骨 冂形 下がまち','可動間仕切 縦断面','可動間仕切 縦断面 スラブに固定','可動間仕切 平断面 スタッド方式','可動間仕切 平断面 パネル方式 T100','移動間仕切 縦断面 CH3000','移動間仕切 縦断面 躯体にあと施工アンカー','移動間仕切 平断面','樹脂製建具 形材 断面','樹脂製建具 取付け 鉄骨下地 縦枠','樹脂製建具 取付け 木下地 縦枠','樹脂製建具 取付け 木下地 下枠 E種','樹脂サッシ アンカー 配置 立面 W1690 H1370','アルミサッシ 取付け 鉄骨下地 縦枠','アルミサッシ 取付け 木下地 縦枠','アルミサッシ 取付け 木下地 下枠','アルミサッシ 撤去工法 縦枠 平面','アルミサッシ 撤去工法 下枠 断面','既存サッシ撤去 新規サッシ取付け 下枠','アルミサッシ 取付け 縦枠','アルミサッシ 取付け 下枠','サッシアンカー 配置 立面 W1800 H1500','ステンレス製建具 縦枠','ステンレス製建具 上枠 角出し曲げ','ステンレス製建具 下枠','ステンレス 曲げ加工 角出し曲げ','鏡 取付け 断面 RC壁','鏡 取付け 断面 LGS','鏡 立面 W600 H900','黒板 断面','黒板 立面 W3600','ホワイトボード 断面 軽量鉄骨壁','横形ブラインド 断面','横形ブラインド 立面 W2400','縦形ブラインド 断面','ロールスクリーン 立面 W1500','シャッター 立面 避難用扉','防火シャッター 断面 電動','防火シャッター 平面 W4000','軽量シャッター 断面 手動','管理用シャッター 立面 W5500 H3500 露出','額縁 小穴入れ 平断面 木造壁','額縁 小穴入れ 平断面 コンクリート壁','ぜん板 下枠 小穴入れ 断面 木造壁','ぜん板 下枠 小穴入れ 断面 コンクリート壁 出30','額縁 隅 大留め相欠き 姿図','額縁 継手 隠し目違い継ぎ','ぜん板 継手 柱心','木製枠 取付け 木造壁','木製枠 取付け 軽量鉄骨壁','木製枠 取付け コンクリート壁','木製枠 取付け コンクリート壁 つけひばた','縦枠 上枠 仕口 えり輪入れ','縦枠 上枠 仕口 見付け大留め','縦枠 下枠 仕口 木造壁 角柄','水掛り 下枠 傾斜ほぞ','下枠 断面 戸当りじゃくり','下枠 断面 上端平たん','敷居 断面 引違い 戸溝じゃくり','下枠 水返し 水垂れ勾配','敷居 かもい 吊束 立面','間仕切軸組 立面','間仕切軸組 立面 窓','柱 仕口 土台 頭つなぎ','隅柱 仕口 扇ほぞ','柱 土台踏外し','柱 コンクリート 取合い 頭つなぎ','土台 継手','土台 継手 ひき割り','土台 隅 取合い','頭つなぎ T形 取合い','土台 十形 取合い ひき割り','まぐさ 仕口 傾ぎ大入れ','転ばし大引 床組 断面','転ばし大引 ひき割り 床組','束立て 床組 床高600','根太 仕口 渡りあご','根太 仕口 大入れ','床板張り 二重張り 断面','畳下床板 パーティクルボード','縁甲板張り 断面','ふすま Ⅰ型 姿図','ふすま Ⅱ型 横断面','ふすま 縦断面','ふすま 仕口 えり輪入れ','ふすま Ⅱ型 仕口 火打','紙張り障子 姿図','障子 横断面','障子 縦断面 下桟60','障子 仕口 ほぞ','断熱材打込み コーン跡 補修','断熱材打込み 開口部 モルタル詰め 現場発泡','現場発泡 壁 確認ピン','吹付け硬質ウレタン スラブ下 梁 確認ピン','確認ピン 配置 W3600 H2700','木製 かまち戸 横断面 鏡板','かまち戸 ガラス 横断面','かまち戸 縦断面 上部ガラス 下部鏡板','かまち戸 姿図 W800 H2000','かまち戸 仕口 下かまち ほぞ','木製 フラッシュ戸 横断面','フラッシュ戸 縦断面 中骨式','フラッシュ戸 ペーパーコア 縦断面','フラッシュ戸 骨組 姿図 W900 H2100','フラッシュ戸 単板積層材 ペーパーコア 骨組','木造 壁胴縁 縦断面','木造 壁胴縁 平断面 かい木','木造 天井下地 吊木 懐500','木造 天井下地 野縁方向 つりボルト','木造 壁胴縁 ラスボード せっこうプラスター','石 笠木 湿式 断面','石 笠木 縦断面 目地','石 面台 屋内','石 隔て板 平断面','石 隔て板 縦断面 かすがい H1200','まぐさ タイル L形 引金物','窓台 タイル 水切板','窓台 タイル 水切板なし','ひさし先端 タイル 改良圧着','床 石張り 敷モルタル 目地','床 石張り 壁際 取合い 石厚40','階段 石張り 踏み石 け上げ石 R170 T280','床タイル 張付けモルタル 目地','床タイル 敷モルタル 張付け面積小','ユニットタイル 床 保護コンクリート','粘土瓦葺 軒先 J形','桟瓦 軒先 働き長さ245 軒瓦の出60','粘土瓦 7寸丸伏せ棟','F形 冠瓦伏せ棟 勾配5/10','のし積み棟 のし瓦7段','長尺金属板葺 立て平葺 軒先','立平 棟 棟包み','横葺 軒先 勾配3/10','瓦棒葺 けらば','金属板葺 壁取合い 雨押え','長尺金属板 谷 谷板','横葺 けらば包み','折板葺 重ね形 タイトフレーム 断面','折板 けらば包み 山高150','ガラスブロック積み 縦断面 外部 190角 目地10','ガラスブロック 平断面 縦枠 伸縮調整目地 幅15','ガラスブロック 立面 割付け W=7,200 H=2,400','屋内 ガラスブロック 間仕切 145×145×95 縦断面','ガラス溝 単板ガラス t=6 シーリング','複層ガラス 5+A12+5 ガラス溝','グレイジングチャンネル 単板 t=5','樹脂製建具 ガラス溝 押縁 複層ガラス','間知石積み 谷積み 断面 H=1,500','コンクリート間知ブロック 布積み 正面','間知石 勾配1:0.4 透水層なし 断面','塗装改修 鉄部 SOP 塗替え RB種','塗替え RA種 コンクリート面 改修前 改修後','塗装改修 亜鉛めっき鋼面 鋼製建具 RB種 断面','塗替え せっこうボード面 EP RC種','耐候性塗料 DP 塗替え 鉄骨 RA種','コンクリートブロック 帳壁 厚さ150 縦断面','ブロック塀 高さ1,600 平面','補強コンクリートブロック造 耐力壁 D13 縦断面','柱脚 アンカーボルト 柱底均しモルタル A種','建方用アンカーボルト B種 鉄筋 柱底均しモルタル B種 M20','柱脚 ベースプレート 300角 平滑 平面','耐火被覆 吹付けロックウール 梁 H-400×200','耐火板張り 柱 □-300','ロックウール吹付け スラブ下 厚さ25','こまい壁塗り 両面 水ごね土物','こまい壁 柱際 平断面 大津みがき','こまい壁 片面 砂壁仕上げ','ドロマイトプラスター塗り 壁','しっくい塗り せっこうボード下地 なで切り仕上げ','しっくい 木ずり下地 天井','しっくい こまい土壁 外壁','スパンドレル 天井 断面','金属成形板張り 長さ方向 断面 伸縮調整継手','スパンドレル 継手部 拡大 高さ15','軒天井 スパンドレル 屋外 働き幅200','階段滑り止め 接着工法 断面','階段滑り止め 埋込み工法 モルタル仕上げ','ノンスリップ 埋込み 平面 階段の幅1,800','床目地棒 断面 厚さ6','床目地棒 平面 長さ3,000','20.2.7 階段滑り止め','ALC 床パネル 敷設筋構法 断面','ALC 床パネル 長辺 目地 断面','ALC 屋根パネル ボルト留め','ALC 床パネル 敷き並べ 平面','8.4.5 ALC 屋根パネル t=125','樹木の支柱 二脚鳥居形','八ッ掛け形 H=4,000','生垣 支柱','9-01-3 十字鳥居形','門 引き戸 W=1,200 立面','9-35 引き戸断面','門 引き戸 W=1,500 A部詳細','門 片開き戸 立面','門 片開き戸 戸当り部','9-33 まる落とし受け座','門 両開き戸 W=2,400 平面','門 引き戸 立面','門 引き戸 基礎断面','門 引き戸 かんぬき','門 両開き戸 立面','門柱 断面','まる落とし受け座','浸透桝','浸透トレンチ','浸透側溝','車止め','駐車場 標準平面','歩道 アスファルト舗装','透水性アスファルト舗装','コンクリート平板舗装','舗石舗装','構内舗装 アスファルト舗装','コンクリート舗装 大型車','コンクリート舗装 収縮目地','インターロッキングブロック舗装 車道','トラップマンホール','トラップマンホール 2室','トラップマンホール 開口補強配筋','トラップマンホール H=3000','雨水マンホール','雨水マンホール 900 1200','雨水マンホール 1200 H=2500','ガソリントラップ桝','ガソリントラップ桝 2槽','ガソリントラップ桝 3槽 H=500','雨水桝','雨水桝 内径400 A+B+D','雨水桝 内径500 A+B+C+D','集水桝 有孔ふた 内径400','集水桝 現場打ち 350','集水桝 現場打ち 450 H=500','集水桝 現場打ち 600 H=1,000','集水桝 プレキャスト 450','U形側溝 300A','U形側溝 プレキャスト 450','上ぶた式U形側溝 300A','上ぶた式U形側溝 500B','U形側溝 現場打ち 内法200','U形側溝 現場打ち 内法300','U形側溝 現場打ち 内法450 深さ660','自由勾配側溝 B=400 H=1,000','L形側溝桝','V形側溝桝','街きょ桝','街きょ桝 H=800','L形側溝 幅350','L形側溝 幅450','V形側溝','街きょ','街きょ W=600','縁石 舗装面 幅100','縁石 舗装面 幅150','縁石 整地面 幅120','縁石 整地面 幅150','縁石 敷地境界線 幅120','縁石 敷地境界線 幅150 タイプ2','雑割石 縁石','植樹桝用ブロック','擁壁 断面','擁壁 正面 平面','擁壁 目地 伸縮目地 収縮目地','ALC 外壁 縦壁ロッキング 断面','ALC 外壁 横壁アンカー 断面','ALC 外壁 縦壁ロッキング 出隅 平面','ALC 外壁 横壁アンカー 立面 割付','押出成形セメント板 縦張り 断面','押出成形セメント板 横張り 平面','ECP 間仕切 縦張り 溝形鋼 断面','8.5.3 押出成形セメント板 横張り 立面','既存天井 仕上材 撤去','既存天井 下地ごと 撤去','既存開口 ふさぐ 照明 移設','既存天井 開口 新設 照明 300','既存天井 点検口 450','既存天井 間仕切壁 撤去 65形','既存天井 天井内の壁 撤去','仕上塗材 改修 サンダー工法','複層塗材 改修 高圧水洗工法 断面','外装薄塗材E 塗替え 塗膜はく離剤工法 ローラー','可とう形改修塗材 ローラー 水洗い工法','マスチック塗材 改修','外壁用塗膜防水材 改修 ローラー','下地挙動緩衝材 ひび割れ','床シート 撤去','塗床 除去 コンクリート下地','フローリング 撤去 モルタル下地','床組 撤去 全面','間仕切壁 開口 撤去','間仕切壁 撤去 大規模 壁厚180','アルミ笠木 改修','アルミ笠木 改修 300形 モルタル塗り','アルミ笠木 ジョイント部','アルミ笠木 コーナー部 平面','笠木 シール形式 板材折曲げ 幅400','たてどい 受金物 100A','たてどい 受金物 埋込み 125A','たてどい 防露巻き 浴室','たてどい 受金物 配置 屋内 階高3600','たてどい 配置 表面処理鋼板 全長6000','タイル部分張替え','タイル部分張替え 接着剤','タイル張替え 改良圧着','タイル張替え 接着剤','タイル張替え 伸縮調整目地','タイル 目地ひび割れ 改修','伸縮調整目地 新設','伸縮調整目地 新設 タイル切断','モルタル塗替え','モルタル塗替え 木ごて むら直し 高圧水洗','外壁 ひび割れ 樹脂注入','外壁 ひび割れ 手動式 樹脂注入 タイル','Uカット シーリング','Uカット ポリマーセメントモルタル モルタル撤去','ひび割れ シール工法','外壁 欠損部 ポリマーセメントモルタル','アンカーピンニング 部分エポキシ','アンカーピンニング 全面エポキシ タイル','注入口付アンカーピン 全面スラリー','アンカーピン 配置 2000×1000','アンカーピン 配置 全面 指定部分','タイル固定工法','防水改修 P0AS','防水改修 P2AI','防水改修 M4S 機械的固定','防水改修 P0AS ルーフドレン回り','シーリング再充填 建具枠 15×10','拡幅シーリング再充填 20×10','シーリング ブリッジ工法','遮音壁 脚部','遮音壁 頭部 天井高が異なる','遮音壁 頭部 断熱材あり ランナ受金物','遮音壁 壁取合い','遮音壁 T形壁取合い','EP塗装 ボード面','EP A種 コンクリート面 見上げ','EP-G モルタル面','SOP 鉄鋼面','SOP 木部 屋外','EP-G 亜鉛めっき鋼面 鋼製建具','DP 鉄骨','DP コンクリート面 A種','NAD 押出成形セメント板面','クリヤラッカー A種 木部','ウレタン樹脂ワニス 木部 2液形','ピグメントステイン','木材保護塗料 A種','錆止め塗装 鉄骨','マスチック塗材 ALC','せっこうプラスター塗り コンクリート','せっこうプラスター塗り せっこうボード','複層塗材E 吹付け','複層塗材E ローラー ALC','防水形複層塗材E 吹付け 下地モルタル','外装薄塗材E ローラー','内装薄塗材E こて塗り ボード','外装厚塗材C 吹付け','吹付用軽量塗材 見上げ','シート防水 立上り 端部','シート防水 機械的固定 端部 S-M2','シート防水 屋内保護密着 端部','シート防水 ルーフドレン回り 増張り','シート防水 配管回り 増張り','シート防水 S-C1 排水器具回り 増張り','シート防水 S-C1 配管回り 増張り','シート防水 ALC 目地 絶縁用テープ','塗膜防水 打継ぎ 補強布','塗膜防水 出隅 Y-1','塗膜防水 入隅 Y-2','塗膜防水 ルーフドレン回り 補強布','塗膜防水 配管回り 補強布','防水 増張り 入隅','防水 増張り 入隅 乾式保護材','増張り 出隅','増張り 立上りの入隅 平面','増張り 立上りの出隅 平面','増張り 打継ぎ箇所','増張り 打継ぎ 砂付あなあき','増張り PCa接合部','増張り PCa接合部 B-1','増張り ルーフドレン回り','増張り ルーフドレン 部分粘着','増張り 配管回り','ボード 留付け間隔 壁','ボード 留付け間隔 天井','直張り 接着材の間隔','モルタル塗り 内壁','モルタル塗り 外壁 むら直し','モルタル塗り メタルラス 外壁','モルタル塗り 外壁 タイル下地','タイル接着剤張り下地 下地調整塗材','モルタル塗り 床 張物下地','防水下地 モルタル塗り','直均し 粗面','セルフレベリング材塗り','壁紙張り せっこうボード面','壁紙張り コンクリート面 A種','壁紙 素地ごしらえ モルタル面','壁紙張り けい酸カルシウム板 A種','ジョイントテープ テーパエッジ','ベベルエッジ 継目処理 t15','継目処理 切断面 ジョイントコンパウンド','ジョイントテープ 入隅','ジョイントコンパウンド 出隅','フローリング 根太張り工法 壁際','フローリング 直張り工法 複合 B種','フローリング 接着工法 コンクリート下地','フローリング 隠し釘 根太張り','合成樹脂塗床 弾性ウレタン 平滑','エポキシ塗床 薄膜流しのべ 防滑','エポキシ 樹脂モルタル工法 塗床 モルタル下地','ビニル床シート 熱溶接 継目','ビニル床シート 熱溶接 U字 t2.5','カーペット グリッパー工法 壁際','タフテッドカーペット グリッパー 直均し','タイルカーペット フリーアクセスフロア 割付け','ケイ酸質系塗布防水 C-SUI','ケイ酸質系塗布防水 C-SUP 打継ぎ部','保護コンクリート 伸縮目地 断面','伸縮目地の割付け 屋上 12,000×9,000','シート防水 S-F1','防水層の構成 S-M2 塩ビシート 機械的固定','合成高分子系ルーフィングシート防水 断熱 機械的固定 塩ビ','シート防水 S-C1 屋内保護密着','塗膜防水 X-1 通気緩衝シート','ウレタンゴム系塗膜防水 密着工法','塗膜防水 Y-2 保護モルタル','改質アスファルトシート防水 AS-T1','改質アスファルトシート防水 AS-J1 常温粘着','改質アスファルトシート防水 断熱 トーチ工法 断熱材50','防水層の構成 AS-T4 あなあきシート','防水層の構成 A-1','防水層の構成 AI-2 断熱材50','防水層の構成 B-1 砂付あなあきルーフィング','防水層の構成 D-2','防水層の構成 E-1 浴槽','シーリング目地 打継ぎ目地 ボンドブレーカー','シーリング目地 建具枠とコンクリート','シーリング目地 ALC 仕上げあり','シーリング目地 押出成形セメント板 バックアップ材 角形','シーリング目地 PCa 20×10','シーリング目地 石 乾式','シーリング目地 ガラス回り','天井下地 軸組 ふところ1800','天井下地 軸組 段違い300 ふところ2000','天井下地 軸組 下地張りあり 長さ7200 ふところ1200','LGS壁 軸組 開口部補強','軸組 開口部上枠と天井面が離れている 開口高さ2100','軸組 天井高が異なる スラブ下4200 65形','庁舎名サイン 箱文字 取付け詳細','切文字 サイン 取付け','誘導サイン 壁付型 断面','室名札 平付け型','室名札 持出し型','室名札 縦差し式 W=200','室名札 正方形 断面','室名札 正方形 正面','鋼製ユニット煙突 屋上取合い','煙突 頂部 天板','煙突 頂部 天板なし 防鳥網','和室 床取合い LGS壁 畳寄せ','和室 幅木 LGS壁 ポリスチレンフォーム','和室 床板張り 幅木 ポリスチレンフォーム','和室 T形取合い LGS間仕切','和室 木造壁 真壁 断面','和室 木造壁 幅木','和室 木造壁 T形取合い 平面','和室 T形取合い RC壁 見切30×40','和室 木造壁 ポリスチレンフォーム床下地材','和室 真壁 幅木 ポリスチレンフォーム t50','和室 板畳 板幅120','和室 板畳 板幅450 根太30×40','和室 板畳 板幅600 根太30×60','和室 板畳 板幅120 ポリスチレンフォーム','和室 板畳 板幅450 ポリスチレンフォーム床下地材 t50','一般便房 L型手すり 立面','便所 I型手すり 平面','車椅子使用者用便房','車椅子使用者用便房 大型ベッド','車椅子使用者用便房 オストメイト 手動扉','多機能トイレ オストメイト 大型ベッド','オストメイト用設備を有する便房','オストメイト 便房 着替え台','乳幼児連れに配慮した便房 おむつ交換台','乳幼児連れ 便房 乳幼児用椅子','車椅子使用者用簡易型便房 縦入り','簡易型便房 横入り 引き戸','簡易型便房 横入り 幅1800 奥行1500','洗面器 衛生器具配置 平面','洗面器 ライニング 立面 鏡','洗面カウンター 立面','洗面カウンター 洗面器 断面','小便器 衛生器具配置 平面','小便器 床置型 壁掛型 立面','小便器 壁掛型 3台 平面','洗面器 3台 心々800 立面','便所 一般便房 縦入り 内開き','一般便房 外開き ロータンク','トイレブース 横入り 乳幼児用椅子','便所 和風便器 便房','一般便房 W1100 奥行1600 開口650','窓 姿図 引違い らんま FIX','アルミサッシ 姿図 FIX 片引き 3連窓','窓 姿図 すべり出し W600 H900','樹脂製建具 姿図 内倒し','窓 姿図 C-17 らんま 内倒し','窓 形状寸法 上げ下げ','ふすま 姿図 4枚引違い らんま','鋼製建具 姿図 片開き','建具 姿図 親子開き ガラリ','鋼製軽量建具 姿図 両開き ガラス','建具 形状寸法 B-8','木製建具 姿図 片開き W800 H2100','階段 手すり子付き 2段手すり','階段 手すり子 側端部立上り 内側なし H1200','階段 壁付き手すり ビニル製 RC壁','階段 壁付き手すり ビニル LGS壁 2段','湯沸室 流し上部水切り','流し上部水切り 棚を設ける場合','脱衣室 脱衣箱','タラップ ステンレス製','タラップ 歩み板 足金物','タラップ 安全ガード付','木製受付カウンター','受付カウンター W2=450 高さ1100','コーナーカウンター LGS壁','木製受付カウンター 立面 L=1500','コーナーカウンター 立図','コーナーカウンター 平面 長さ1,200','手すり腰壁 天端 木製','手すり腰壁 金属製 天端','階段 手すり腰壁 断面 段鼻 木製','階段 平面 手すり子 1/50','階段 断面 手すり腰壁 階高3,500 踏面280','階段 断面 手すり子 W1=1,600 踊場1,500','7-11 階段 平面 手すり腰壁','手すり腰壁 最上階部分 金属製','階段 腰壁 天端 コンクリート打放し','ファンコイルユニットカバー','FCUカバー 吹出口W150 フリーアクセスフロア150','くつ洗い流し','くつ洗い流し 共栓付き','縦どい 掃除口 下階等のある場合','床上掃除口 下階等のない場合','5-32-2 掃除口 125A 防露なし','ルーフドレン 横型 断熱防水','横型ドレン コンクリート押え','和室 押入れ 敷居','押入れ 中段','押入れ 鴨居 天袋','押入れ 天袋 天井取合い','押入れ 鴨居 天袋のない場合','厨房 グリストラップ','グリストラップ L2=600 深さ500 アスファルト防水','石張り 外壁乾式 スライド方式 横断面','石張り 外壁乾式 ロッキング方式 横断面','コンクリート打放し 打継ぎ目地','打放し ひび割れ誘発目地 平面','打放し 化粧目地 断面','化粧目地 縦目地 平面','外壁 モルタル塗の目地','吸音材 ガラスクロス張り','二重窓 改修 樹脂製建具 断面','二重窓 改修 既存額縁見込で納まる 平面','4-55-1 ふかし枠 平面','便所 引き戸 手動 平面','便所 引き戸 自動扉 平面','便所 引き戸 手動 内面姿図','便所 引き戸 自動扉 外面姿図','車椅子使用者用便房 引き戸 断面','引き戸 自動扉 上部 断面','浴室 水せん回り','水栓回り 洗い場 W2=250','トラフ しま鋼板','トラフ ふた 仕上材 アルミ枠','トラフ グレーチング ステンレス枠','便所 汚垂石 花こう岩','汚垂石 大型タイル','浴室 コンクリート浴槽','コンクリート浴槽 二重防水','床 排水溝 グレーチング','厨房 排水溝 幅300 深さ120 アスファルト防水','内装タイル 接着剤張り モルタル下地','内装タイル 接着剤張り ボード下地 LGS','内装タイル 直張り 断熱材 現場発泡','浴室 壁タイル 密着張り','内装タイル 改良圧着張り','屋上点検口','屋上 マンホール 断熱なし 水上500','換気塔 屋上 がらり','換気塔 断熱なし がらり高さ300 シーリング幅20','外壁取付け用ガラリ 断面','地下二重壁 点検口','ガラリ 縦枠 平面','換気ガラリ チャンバー 断熱なし H400','ジョイナー工法 化粧けい酸カルシウム板 断面','ジョイナー工法 出隅','ジョイナー工法 入隅 平面','ジョイナー工法 一般ジョイント','管類取出し口 屋上 設備配管','屋上基礎 クーリングタワー 頭部張出し','屋上基礎 アルミ水切 打増し','太陽光発電基礎 露出防水','テレビアンテナ基礎 保護防水 断熱','樹脂製建具 窓 下枠','樹脂製建具 窓 上枠','樹脂製サッシ 縦枠 平面','内部用 簡易気密型 鋼製建具 縦枠 直張り','内部用 簡易気密型 鋼製建具 上枠 直張り 旗丁番','内部用 簡易気密型 鋼製建具 下枠','内部用 気密型 鋼製軽量建具 オートドアボトム','内部用 簡易気密型 鋼製軽量建具 縦枠 LGS壁','ルーフドレン 塩ビ管 保護防水','中継ドレン 上部縦どい 塩ビ管','塔屋 建具取合い 乾式保護材 RCあご','塔屋 出入口 コンクリート押え 断熱','カーテン受け板 持出し','カーテン受け板 欠込み','外部用 鋼製建具 両開き 召合せ','塔屋取合い 保護防水 断熱 コンクリート押え 水切','塔屋取合い 保護防水 乾式保護材 RCあご','屋上パラペット 露出防水 改質アスファルト 断熱 アルミ笠木','塔屋取合い 露出防水 断熱 RCあご','塔屋取合い 露出防水 シート防水 アルミ水切','外部用 鋼製建具 下枠 内付け','外部用 鋼製建具 下枠 簡易気密 枠見込み119','石張り壁 外壁乾式 スライド方式','石張り壁 外壁湿式 横筋流し 石厚50','石張り壁 外壁湿式','石張り壁 内壁空積 横筋流し','屋上パラペット 保護防水 断熱 RCあご 塗膜防水','屋上パラペット 保護防水 乾式保護材 笠木下まで','地下二重壁 断面','地下二重壁 平面 柱際','屋上パラペット 保護防水 断熱 コンクリート押え','屋上パラペット 保護防水 乾式保護材','外部用 鋼製建具 縦枠 内部直張り 内付け','外部用 鋼製建具 上枠 内部直張り 旗丁番','外部用 鋼製建具 縦枠 内付け','外部用 鋼製建具 上枠 枠見込み120','外部用 鋼製建具 縦枠 内部直張り','外壁タイル 密着張り 打継ぎ目地','ひび割れ誘発目地 改良圧着張り 平面','カーテンボックス 木製 埋込み','木製建具 縦枠 RC壁 つけひばた','化粧合板壁 RC 木レンガ','腰壁 化粧合板 H900','竪羽目板張り 腰壁','カーテン受け板 木製','外部用 鋼製建具 下枠','窓 額縁 アルミ 断熱','鋼製建具 縦枠 ALCパネル','木製建具 縦枠 ALCパネル','木製建具 縦枠 RC壁 直張り','木製建具 上枠 直張り 両面枠','防火戸 90度開き','コーナーガード 目透し','浴室 天井 水下 水切りとい','屋上 手すり 1100','二重窓 下枠 断熱','便所 ライニング のみ込み200','階段 壁付き手すり LGS壁 2段','防火シャッター ガイドレール','シャッター ガイドレール 立面 底板','和室 鴨居 LGS壁','和室 出入口 敷居 床高180','和室 出入口 敷居 ポリスチレンフォーム床下地材','和室 壁回り 見切縁 RC壁','和室 見切縁 LGS壁 PB12.5 2枚','和室 畳寄せ ポリスチレンフォーム床下地材','和室 幅木 ポリスチレンフォーム t30','和室 敷居 ポリスチレンフォーム t50','ルーフドレン 露出防水 断熱','くつふきマット 泥だまり','くつふきマット 排水付き','8-21-2 くつふきマット 床排水金具','外部用 鋼製建具 上枠 RC壁','土間床版 断熱材打込み t50','屋根スラブ 断熱材打込み 寒地','照明器具開口 600 天井懐450','屋内防水 アスファルト防水','ALC間仕切 t100','カーテンボックス 横形ブラインド','木製建具 縦枠 LGS壁','くつずり 便所','窓回り 断熱 アルミぜん板','屋上パラペット コンクリート笠木 立上り400','防煙垂れ壁 H500','上がりがまち H180','鋼製建具 縦枠 LGS壁 PB12.5 2枚','鋼製軽量建具 上枠 RC壁 直張り','天井の下がり壁 H400 突付け目地','RC壁 直張り工法 PB12.5 目透し','壁床の取り合い 床 直均し ビニル床シート ビニル巾木','和室 床 畳 木製巾木 壁PB12.5','壁床の取り合い、床 RC下地石貼り、巾木 石貼り、壁t12.5ボード2枚貼り','二重床フローリング、木製巾木H60、壁ボード12.5 1枚 クロス','OAフロア タイルカーペット ソフト巾木 遮音壁','RC壁にタイル床 タイル巾木H100','壁 下貼りPB12.5 上貼り強化PB15 スタッド65形','壁と天井の取り合い 廻り縁 天井懐500','天井点検口 450角'];
 /* ───────── 音声入力(Web Speech API) ───────── */
 let SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
 let srec=null,srecOn=false,srecBase='';
